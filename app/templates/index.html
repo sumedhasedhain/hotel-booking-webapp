@@ -1,0 +1,184 @@
+{% extends 'base.html' %} {% block head %}
+<title>Home | World Hotels</title>
+{% endblock %} {% block body %}
+
+<section class="hero-video-section mb-20 mt-0">
+  <div class="hero-video-placeholder">
+    <video
+      autoplay
+      muted
+      loop
+      controls
+      src="/images/bannerVideo.mp4"
+      class="img-fluid w-100"
+      alt="Luxury World Hotels"
+    />
+  </div>
+</section>
+
+<section class="content-section my-20 container">
+  <div class="row align-items-center">
+    <div class="col-lg-6">
+      <div class="">
+        <h2 class="mb-3 fw-semibold">Welcome to World Hotels</h2>
+        <p>
+          World Hotels is your gateway to discovering the finest hotels across
+          the globe. From luxury resorts to boutique stays, we bring you
+          hand-picked accommodations designed to offer comfort, elegance, and
+          unforgettable experiences.
+        </p>
+        <p>
+          Whether you are planning a relaxing vacation, a business trip, or an
+          adventurous getaway, our platform helps you explore destinations,
+          compare hotels, and find the perfect stay tailored to your needs.
+        </p>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="row g-3">
+        <div class="col-6">
+          <div class="image-placeholder">
+            <img
+              src="/images/homepage/slide1.jpg"
+              class="img-fluid"
+              alt="Luxury Hotel Room"
+            />
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="image-placeholder">
+            <img
+              src="/images/homepage/slide2.jpg"
+              class="img-fluid"
+              alt="Modern Hotel Lobby"
+            />
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="image-placeholder">
+            <img
+              src="/images/homepage/slide3.jpg"
+              class="img-fluid"
+              alt="Resort Swimming Pool"
+            />
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="image-placeholder">
+            <img
+              src="/images/homepage/slide4.jpg"
+              class="img-fluid"
+              alt="Hotel Bedroom Interior"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hotel-featured-section my-20 container">
+  <div class="text-center">
+    <h3 class="fw-semibold">Featured Cities of the United Kingdom</h3>
+    <p class="text-muted">
+      Discover hotels in some of the most iconic cities across the UK
+    </p>
+    <hr class="w-50 mx-auto" />
+  </div>
+</section>
+
+<section class="hotel-cards-section my-20 container">
+  <div class="row g-4">
+    <!-- London -->
+    <div class="col-md-4">
+      <div class="hotel-card border rounded h-100">
+        <img
+          src="/images/homepage/londonHotel.jpg"
+          class="img-fluid"
+          alt="Hotel in London"
+        />
+        <div class="card-body text-center py-3">
+          <h5 class="mb-1">Luxury Stay in London</h5>
+          <p class="text-muted mb-0">London, England</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manchester -->
+    <div class="col-md-4">
+      <div class="hotel-card border rounded h-100">
+        <img
+          src="/images/homepage/manchesterHotel.jpg"
+          class="img-fluid"
+          alt="Hotel in Manchester"
+        />
+        <div class="card-body text-center py-3">
+          <h5 class="mb-1">City Comfort Hotel</h5>
+          <p class="text-muted mb-0">Manchester, England</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Birmingham -->
+    <div class="col-md-4">
+      <div class="hotel-card border rounded h-100">
+        <img
+          src="/images/homepage/birminghamHotel.jpg"
+          class="img-fluid"
+          alt="Hotel in Birmingham"
+        />
+        <div class="card-body text-center py-3">
+          <h5 class="mb-1">Business Class Hotel</h5>
+          <p class="text-muted mb-0">Birmingham, England</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edinburgh -->
+    <div class="col-md-4">
+      <div class="hotel-card border rounded h-100">
+        <img
+          src="/images/homepage/edinburghHotel.jpg"
+          class="img-fluid"
+          alt="Hotel in Edinburgh"
+        />
+        <div class="card-body text-center py-3">
+          <h5 class="mb-1">Historic Heritage Hotel</h5>
+          <p class="text-muted mb-0">Edinburgh, Scotland</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Glasgow -->
+    <div class="col-md-4">
+      <div class="hotel-card border rounded h-100">
+        <img
+          src="/images/homepage/glasgowHotel.jpg"
+          class="img-fluid"
+          alt="Hotel in Glasgow"
+        />
+        <div class="card-body text-center py-3">
+          <h5 class="mb-1">Waterfront Boutique Hotel</h5>
+          <p class="text-muted mb-0">Glasgow, Scotland</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cardiff -->
+    <div class="col-md-4">
+      <div class="hotel-card border rounded h-100">
+        <img
+          src="/images/homepage/cardiffHotel.jpg"
+          class="img-fluid"
+          alt="Hotel in Cardiff"
+        />
+        <div class="card-body text-center py-3">
+          <h5 class="mb-1">Modern City Hotel</h5>
+          <p class="text-muted mb-0">Cardiff, Wales</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="/css/bootstrap.min.css" type="text/css" rel="stylesheet" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link href="/css/styles.css" type="text/css" rel="stylesheet" />
+    {% block head %} {% endblock %}
+  </head>
+  <body>
+    <!-- Header Section -->
+    <div class="">
+      <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid container">
+          <a class="navbar-brand" href="{{url_for('index')}}"
+            >World Hotels Website</a
+          >
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarNav"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+              <li class="nav-item">
+                <a class="nav-link" href="#">Hotels</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#">Destinations</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#">About</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#">Contact</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#"
+                  ><i class="bi bi-person-circle me-1"></i>Login</a
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+
+      <div class="">{% block body %} {% endblock %}</div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="site-footer mt-5">
+      <div class="container">
+        <div class="row py-4">
+          <div class="col-md-4 mb-3">
+            <h5 class="footer-heading">World Hotels</h5>
+            <p class="footer-text">
+              Your perfect stay awaits. Discover luxury accommodations
+              worldwide.
+            </p>
+          </div>
+          <div class="col-md-4 mb-3">
+            <h5 class="footer-heading">Quick Links</h5>
+            <ul class="footer-links">
+              <li><a href="{{url_for('index')}}">Home</a></li>
+              <li><a href="#">Hotels</a></li>
+              <li><a href="#">Destinations</a></li>
+              <li><a href="#">About</a></li>
+              <li><a href="#">Contact</a></li>
+            </ul>
+          </div>
+          <div class="col-md-4 mb-3">
+            <h5 class="footer-heading">Contact Us</h5>
+            <p class="footer-text">
+              Email: info@worldhotels.com<br />
+              Phone: +1 (555) 123-4567<br />
+              Address: 123 Hotel Street, City
+            </p>
+          </div>
+        </div>
+        <hr class="footer-divider" />
+        <div class="text-center py-3">
+          <p class="mb-0 footer-copyright">
+            &copy; 2026 World Hotels Website. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %} {% endblock %}
+  </body>
+</html>
