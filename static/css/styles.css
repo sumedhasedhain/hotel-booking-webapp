@@ -125,7 +125,6 @@ body {
 }
 
 .image-placeholder:hover {
-  transform: translateY(-5px);
   box-shadow: 0 8px 25px rgba(44, 95, 124, 0.25);
 }
 

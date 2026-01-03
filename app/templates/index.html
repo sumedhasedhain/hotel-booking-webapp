@@ -84,6 +84,9 @@
       Discover hotels in some of the most iconic cities across the UK
     </p>
     <hr class="w-50 mx-auto" />
+    <a href="{{url_for('hotels')}}" class="btn btn-primary btn-lg mt-3">
+      <i class="bi bi-building me-2"></i>Browse All 17 Hotels
+    </a>
   </div>
 </section>
 
@@ -91,92 +94,104 @@
   <div class="row g-4">
     <!-- London -->
     <div class="col-md-4">
-      <div class="hotel-card border rounded h-100">
-        <img
-          src="/images/homepage/londonHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in London"
-        />
-        <div class="card-body text-center py-3">
-          <h5 class="mb-1">Luxury Stay in London</h5>
-          <p class="text-muted mb-0">London, England</p>
+      <a href="{{url_for('hotel_london')}}" class="text-decoration-none">
+        <div class="hotel-card border rounded h-100">
+          <img
+            src="/images/homepage/londonHotel.jpg"
+            class="img-fluid"
+            alt="Hotel in London"
+          />
+          <div class="card-body text-center py-3">
+            <h5 class="mb-1 text-dark">Luxury Stay in London</h5>
+            <p class="text-muted mb-0">London, England</p>
+          </div>
         </div>
-      </div>
+      </a>
     </div>
 
     <!-- Manchester -->
     <div class="col-md-4">
-      <div class="hotel-card border rounded h-100">
-        <img
-          src="/images/homepage/manchesterHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in Manchester"
-        />
-        <div class="card-body text-center py-3">
-          <h5 class="mb-1">City Comfort Hotel</h5>
-          <p class="text-muted mb-0">Manchester, England</p>
+      <a href="{{url_for('hotel_manchester')}}" class="text-decoration-none">
+        <div class="hotel-card border rounded h-100">
+          <img
+            src="/images/homepage/manchesterHotel.jpg"
+            class="img-fluid"
+            alt="Hotel in Manchester"
+          />
+          <div class="card-body text-center py-3">
+            <h5 class="mb-1 text-dark">City Comfort Hotel</h5>
+            <p class="text-muted mb-0">Manchester, England</p>
+          </div>
         </div>
-      </div>
+      </a>
     </div>
 
     <!-- Birmingham -->
     <div class="col-md-4">
-      <div class="hotel-card border rounded h-100">
-        <img
-          src="/images/homepage/birminghamHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in Birmingham"
-        />
-        <div class="card-body text-center py-3">
-          <h5 class="mb-1">Business Class Hotel</h5>
-          <p class="text-muted mb-0">Birmingham, England</p>
+      <a href="{{url_for('hotel_birmingham')}}" class="text-decoration-none">
+        <div class="hotel-card border rounded h-100">
+          <img
+            src="/images/homepage/birminghamHotel.jpg"
+            class="img-fluid"
+            alt="Hotel in Birmingham"
+          />
+          <div class="card-body text-center py-3">
+            <h5 class="mb-1 text-dark">Business Class Hotel</h5>
+            <p class="text-muted mb-0">Birmingham, England</p>
+          </div>
         </div>
-      </div>
+      </a>
     </div>
 
     <!-- Edinburgh -->
     <div class="col-md-4">
-      <div class="hotel-card border rounded h-100">
-        <img
-          src="/images/homepage/edinburghHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in Edinburgh"
-        />
-        <div class="card-body text-center py-3">
-          <h5 class="mb-1">Historic Heritage Hotel</h5>
-          <p class="text-muted mb-0">Edinburgh, Scotland</p>
+      <a href="{{url_for('hotel_edinburgh')}}" class="text-decoration-none">
+        <div class="hotel-card border rounded h-100">
+          <img
+            src="/images/homepage/edinburghHotel.jpg"
+            class="img-fluid"
+            alt="Hotel in Edinburgh"
+          />
+          <div class="card-body text-center py-3">
+            <h5 class="mb-1 text-dark">Historic Heritage Hotel</h5>
+            <p class="text-muted mb-0">Edinburgh, Scotland</p>
+          </div>
         </div>
-      </div>
+      </a>
     </div>
 
     <!-- Glasgow -->
     <div class="col-md-4">
-      <div class="hotel-card border rounded h-100">
-        <img
-          src="/images/homepage/glasgowHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in Glasgow"
-        />
-        <div class="card-body text-center py-3">
-          <h5 class="mb-1">Waterfront Boutique Hotel</h5>
-          <p class="text-muted mb-0">Glasgow, Scotland</p>
+      <a href="{{url_for('hotel_glasgow')}}" class="text-decoration-none">
+        <div class="hotel-card border rounded h-100">
+          <img
+            src="/images/homepage/glasgowHotel.jpg"
+            class="img-fluid"
+            alt="Hotel in Glasgow"
+          />
+          <div class="card-body text-center py-3">
+            <h5 class="mb-1 text-dark">Waterfront Boutique Hotel</h5>
+            <p class="text-muted mb-0">Glasgow, Scotland</p>
+          </div>
         </div>
-      </div>
+      </a>
     </div>
 
     <!-- Cardiff -->
     <div class="col-md-4">
-      <div class="hotel-card border rounded h-100">
-        <img
-          src="/images/homepage/cardiffHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in Cardiff"
-        />
-        <div class="card-body text-center py-3">
-          <h5 class="mb-1">Modern City Hotel</h5>
-          <p class="text-muted mb-0">Cardiff, Wales</p>
+      <a href="{{url_for('hotel_cardiff')}}" class="text-decoration-none">
+        <div class="hotel-card border rounded h-100">
+          <img
+            src="/images/homepage/cardiffHotel.jpg"
+            class="img-fluid"
+            alt="Hotel in Cardiff"
+          />
+          <div class="card-body text-center py-3">
+            <h5 class="mb-1 text-dark">Modern City Hotel</h5>
+            <p class="text-muted mb-0">Cardiff, Wales</p>
+          </div>
         </div>
-      </div>
+      </a>
     </div>
   </div>
 </section>
