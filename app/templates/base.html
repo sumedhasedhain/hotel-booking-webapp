@@ -33,9 +33,6 @@
                 <a class="nav-link" href="#">Hotels</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link" href="#">Destinations</a>
-              </li>
-              <li class="nav-item">
                 <a class="nav-link" href="#">About</a>
               </li>
               <li class="nav-item">
@@ -70,9 +67,11 @@
             <ul class="footer-links">
               <li><a href="{{url_for('index')}}">Home</a></li>
               <li><a href="#">Hotels</a></li>
-              <li><a href="#">Destinations</a></li>
               <li><a href="#">About</a></li>
               <li><a href="#">Contact</a></li>
+              <li>
+                <a href="{{url_for('privacy_policy')}}">Privacy Policy</a>
+              </li>
             </ul>
           </div>
           <div class="col-md-4 mb-3">
@@ -87,7 +86,13 @@
         <hr class="footer-divider" />
         <div class="text-center py-3">
           <p class="mb-0 footer-copyright">
-            &copy; 2026 World Hotels Website. All rights reserved.
+            &copy; 2026 World Hotels Website. All rights reserved. |
+            <a
+              href="{{url_for('privacy_policy')}}"
+              class="text-decoration-none"
+              style="color: inherit"
+              >Privacy Policy</a
+            >
           </p>
         </div>
       </div>

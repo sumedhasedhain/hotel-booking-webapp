@@ -24,5 +24,10 @@ def login():
 def register():
     return render_template("register.html")
 
+# Privacy Policy page
+@app.route('/privacy-policy')
+def privacy_policy():
+    return render_template("privacy_policy.html")
+
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5001)
