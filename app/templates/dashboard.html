@@ -1,0 +1,43 @@
+{% extends 'base.html' %} {% block head %}
+<title>Dashboard - British Hotels</title>
+<style>
+  .dashboard-container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+  }
+  .welcome-section {
+    background-color: #f8f9fa;
+    padding: 30px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  }
+  .welcome-title {
+    color: #2c5aa0;
+    margin-bottom: 10px;
+  }
+  .logout-btn {
+    background-color: #dc3545;
+    color: white;
+    padding: 10px 25px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 20px;
+  }
+  .logout-btn:hover {
+    background-color: #c82333;
+  }
+</style>
+{% endblock %} {% block body %}
+<div class="dashboard-container">
+  <div class="welcome-section">
+    <h1 class="welcome-title">Welcome, {{ username }}!</h1>
+    <p>You have successfully logged into your World Hotels Website account.</p>
+    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+  </div>
+</div>
+{% endblock %}

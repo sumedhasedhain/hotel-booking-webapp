@@ -85,10 +85,14 @@
     <div class="login-box">
       <h2 class="login-title">Login</h2>
 
-      <form>
+      {% if msg %}
+      <div class="message error">{{ msg }}</div>
+      {% endif %}
+
+      <form method="POST">
         <div class="form-group">
-          <label class="form-label">Email:</label>
-          <input type="email" name="email" class="form-input" required />
+          <label class="form-label">Username:</label>
+          <input type="text" name="username" class="form-input" required />
         </div>
 
         <div class="form-group">
