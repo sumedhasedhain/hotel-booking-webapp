@@ -118,6 +118,129 @@ def logout():
     session.clear()
     return redirect(url_for('login'))
 
+# Edit Profile
+@app.route('/edit-profile', methods=['GET', 'POST'])
+def edit_profile():
+    if 'loggedin' not in session:
+        return redirect(url_for('login'))
+    
+    msg = ''
+    if request.method == 'POST':
+        username = request.form.get('username')
+        email = request.form.get('email')
+        current_password = request.form.get('current_password')
+        new_password = request.form.get('new_password')
+        
+        db = get_db_connection()
+        if db:
+            cursor = db.cursor(dictionary=True)
+            
+            # Get current user data
+            cursor.execute("SELECT * FROM users WHERE id = %s", (session['id'],))
+            user = cursor.fetchone()
+            
+            if not user:
+                msg = 'User not found!'
+                cursor.close()
+                db.close()
+                return render_template('dashboard.html', msg=msg)
+            
+            # Check if username or email is being changed and already exists for another user
+            if username != user['username'] or email != user['email']:
+                cursor.execute(
+                    "SELECT * FROM users WHERE (username = %s OR email = %s) AND id != %s",
+                    (username, email, session['id'])
+                )
+                existing_user = cursor.fetchone()
+                if existing_user:
+                    msg = 'Username or email already exists!'
+                    cursor.close()
+                    db.close()
+                    return render_template('dashboard.html', msg=msg, username=session['username'])
+            
+            # If new password is provided, verify current password
+            if new_password:
+                if not current_password:
+                    msg = 'Please provide current password to change password!'
+                    cursor.close()
+                    db.close()
+                    return render_template('dashboard.html', msg=msg, username=session['username'])
+                
+                if not check_password_hash(user['password'], current_password):
+                    msg = 'Current password is incorrect!'
+                    cursor.close()
+                    db.close()
+                    return render_template('dashboard.html', msg=msg, username=session['username'])
+                
+                # Update with new password
+                hashed_password = generate_password_hash(new_password)
+                cursor.execute(
+                    "UPDATE users SET username = %s, email = %s, password = %s WHERE id = %s",
+                    (username, email, hashed_password, session['id'])
+                )
+            else:
+                # Update without changing password
+                cursor.execute(
+                    "UPDATE users SET username = %s, email = %s WHERE id = %s",
+                    (username, email, session['id'])
+                )
+            
+            db.commit()
+            
+            # Update session with new username
+            session['username'] = username
+            
+            msg = 'Profile updated successfully!'
+            flash('Profile updated successfully!', 'success')
+            
+            cursor.close()
+            db.close()
+        else:
+            msg = 'Database connection failed!'
+    
+    return redirect(url_for('dashboard'))
+
+# Delete Account
+@app.route('/delete-account', methods=['POST'])
+def delete_account():
+    if 'loggedin' not in session:
+        return redirect(url_for('login'))
+    
+    password = request.form.get('password')
+    
+    if not password:
+        flash('Please provide your password to delete account!', 'error')
+        return redirect(url_for('dashboard'))
+    
+    db = get_db_connection()
+    if db:
+        cursor = db.cursor(dictionary=True)
+        
+        # Verify password before deleting
+        cursor.execute("SELECT * FROM users WHERE id = %s", (session['id'],))
+        user = cursor.fetchone()
+        
+        if user and check_password_hash(user['password'], password):
+            # Delete user account
+            cursor.execute("DELETE FROM users WHERE id = %s", (session['id'],))
+            db.commit()
+            
+            cursor.close()
+            db.close()
+            
+            # Clear session and redirect to home
+            session.clear()
+            flash('Account deleted successfully!', 'success')
+            return redirect(url_for('index'))
+        else:
+            flash('Incorrect password!', 'error')
+            cursor.close()
+            db.close()
+            return redirect(url_for('dashboard'))
+    else:
+        flash('Database connection failed!', 'error')
+        return redirect(url_for('dashboard'))
+
 # Privacy Policy page
 @app.route('/privacy-policy')
 def privacy_policy():
