@@ -109,6 +109,14 @@ def register():
 @app.route('/dashboard')
 def dashboard():
     if 'loggedin' in session:
+        db = get_db_connection()
+        if db:
+            cursor = db.cursor(dictionary=True)
+            cursor.execute("SELECT username, email, role, created_at FROM users WHERE id = %s", (session['id'],))
+            user = cursor.fetchone()
+            cursor.close()
+            db.close()
+            return render_template('dashboard.html', username=session['username'], user=user)
         return render_template('dashboard.html', username=session['username'])
     return redirect(url_for('login'))
 
@@ -206,37 +214,21 @@ def delete_account():
     if 'loggedin' not in session:
         return redirect(url_for('login'))
     
-    password = request.form.get('password')
-    
-    if not password:
-        flash('Please provide your password to delete account!', 'error')
-        return redirect(url_for('dashboard'))
-    
     db = get_db_connection()
     if db:
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor()
         
-        # Verify password before deleting
-        cursor.execute("SELECT * FROM users WHERE id = %s", (session['id'],))
-        user = cursor.fetchone()
+        # Delete user account
+        cursor.execute("DELETE FROM users WHERE id = %s", (session['id'],))
+        db.commit()
         
-        if user and check_password_hash(user['password'], password):
-            # Delete user account
-            cursor.execute("DELETE FROM users WHERE id = %s", (session['id'],))
-            db.commit()
-            
-            cursor.close()
-            db.close()
-            
-            # Clear session and redirect to home
-            session.clear()
-            flash('Account deleted successfully!', 'success')
-            return redirect(url_for('index'))
-        else:
-            flash('Incorrect password!', 'error')
-            cursor.close()
-            db.close()
-            return redirect(url_for('dashboard'))
+        cursor.close()
+        db.close()
+        
+        # Clear session and redirect to home
+        session.clear()
+        flash('Account deleted successfully!', 'success')
+        return redirect(url_for('index'))
     else:
         flash('Database connection failed!', 'error')
         return redirect(url_for('dashboard'))
