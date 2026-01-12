@@ -250,7 +250,9 @@
         </a>
       </li>
       <li>
-        <a href="#"> <i class="bi bi-calendar-check"></i> My Bookings </a>
+        <a href="#bookings">
+          <i class="bi bi-calendar-check"></i> My Bookings
+        </a>
       </li>
       <li>
         <a href="/"> <i class="bi bi-globe"></i> Visit Website </a>
@@ -405,6 +407,114 @@
           </div>
         </form>
       </div>
+    </div>
+
+    <!-- My Bookings Section -->
+    <div class="card" id="bookings">
+      <h2><i class="bi bi-calendar-check"></i> My Bookings</h2>
+
+      {% if bookings %}
+      <div class="row">
+        {% for booking in bookings %}
+        <div class="col-md-6 mb-4">
+          <div class="card">
+            <div
+              class="card-header d-flex justify-content-between align-items-center {% if booking.booking_status == 'confirmed' %}bg-success text-white {% else %}bg-secondary text-white{% endif %}"
+            >
+              <span><strong>{{ booking.booking_reference }}</strong></span>
+              <span class="badge bg-light text-dark"
+                >{{ booking.booking_status|upper }}</span
+              >
+            </div>
+            <div class="card-body">
+              <h5 class="card-title">{{ booking.hotel_name }}</h5>
+              <p class="card-text">
+                <i class="bi bi-geo-alt"></i> {{ booking.city }}<br />
+                <i class="bi bi-calendar-check"></i> Check-in: {{
+                booking.check_in_date.strftime('%d %b %Y') }}<br />
+                <i class="bi bi-calendar-x"></i> Check-out: {{
+                booking.check_out_date.strftime('%d %b %Y') }}<br />
+                <i class="bi bi-moon"></i> {{ booking.number_of_nights }}
+                night(s)<br />
+                <i class="bi bi-people"></i> {{ booking.number_of_guests }}
+                guest(s)
+              </p>
+
+              <hr />
+
+              <div class="row">
+                <div class="col-6">
+                  <small class="text-muted">Total Price:</small><br />
+                  <strong>£{{ "%.2f"|format(booking.total_price) }}</strong>
+                </div>
+                <div class="col-6">
+                  {% if booking.advance_discount_percent > 0 %}
+                  <small class="text-success"
+                    >Discount ({{ booking.advance_discount_percent }}%):</small
+                  ><br />
+                  <strong class="text-success"
+                    >-£{{ "%.2f"|format(booking.discount_amount) }}</strong
+                  >
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="mt-2">
+                <strong class="h5"
+                  >Final Price: £{{ "%.2f"|format(booking.final_price)
+                  }}</strong
+                >
+              </div>
+
+              {% if booking.cancellation_charge > 0 %}
+              <div class="alert alert-warning mt-2 mb-0">
+                Cancellation Charge: £{{
+                "%.2f"|format(booking.cancellation_charge) }}
+              </div>
+              {% endif %}
+
+              <div class="mt-3">
+                <small class="text-muted"
+                  >Booked on: {{ booking.booking_date.strftime('%d %b %Y,
+                  %H:%M') }}</small
+                >
+              </div>
+            </div>
+            <div class="card-footer">
+              <div class="d-flex justify-content-between">
+                <a
+                  href="{{ url_for('booking_receipt', booking_id=booking.id) }}"
+                  class="btn btn-sm btn-primary"
+                >
+                  <i class="bi bi-file-text"></i> View Receipt
+                </a>
+                {% if booking.booking_status == 'confirmed' %}
+                <form
+                  method="POST"
+                  action="{{ url_for('cancel_booking', booking_id=booking.id) }}"
+                  onsubmit="return confirm('Are you sure you want to cancel this booking?');"
+                >
+                  <button type="submit" class="btn btn-sm btn-danger">
+                    <i class="bi bi-x-circle"></i> Cancel Booking
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="alert alert-info">
+        <h4>No bookings yet!</h4>
+        <p>
+          You haven't made any bookings.
+          <a href="{{ url_for('hotels') }}">Browse hotels</a> to make your first
+          booking.
+        </p>
+      </div>
+      {% endif %}
     </div>
   </div>
 </div>

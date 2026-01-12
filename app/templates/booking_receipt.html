@@ -1,0 +1,171 @@
+{% extends "base_dashboard.html" %} {% block title %}Booking Receipt - {{
+booking.booking_reference }}{% endblock %} {% block body %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header bg-primary text-white text-center">
+          <h2>World Hotels</h2>
+          <h5>Booking Confirmation</h5>
+        </div>
+        <div class="card-body">
+          <div class="text-center mb-4">
+            <h3 class="text-success">
+              <i class="bi bi-check-circle"></i> Booking Confirmed
+            </h3>
+            <h4>{{ booking.booking_reference }}</h4>
+          </div>
+
+          <hr />
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <h5>Guest Information</h5>
+              <p>
+                <strong>Name:</strong> {{ booking.username }}<br />
+                <strong>Email:</strong> {{ booking.email }}
+              </p>
+            </div>
+            <div class="col-md-6">
+              <h5>Booking Date</h5>
+              <p>{{ booking.booking_date.strftime('%d %B %Y, %H:%M') }}</p>
+            </div>
+          </div>
+
+          <hr />
+
+          <h5>Hotel Details</h5>
+          <p>
+            <strong>{{ booking.hotel_name }}</strong><br />
+            <i class="bi bi-geo-alt"></i> {{ booking.city }}, {{ booking.region
+            }}
+          </p>
+
+          <hr />
+
+          <h5>Stay Details</h5>
+          <div class="row">
+            <div class="col-md-6">
+              <p>
+                <strong>Check-in:</strong><br />
+                <span class="h6"
+                  >{{ booking.check_in_date.strftime('%A, %d %B %Y') }}</span
+                ><br />
+                <small class="text-muted">From 2:00 PM</small>
+              </p>
+            </div>
+            <div class="col-md-6">
+              <p>
+                <strong>Check-out:</strong><br />
+                <span class="h6"
+                  >{{ booking.check_out_date.strftime('%A, %d %B %Y') }}</span
+                ><br />
+                <small class="text-muted">Until 11:00 AM</small>
+              </p>
+            </div>
+          </div>
+
+          <p>
+            <strong>Duration:</strong> {{ booking.number_of_nights }}
+            night(s)<br />
+            <strong>Guests:</strong> {{ booking.number_of_guests }}
+          </p>
+
+          <hr />
+
+          <h5>Room Details</h5>
+          {% for room in rooms %}
+          <div class="border p-3 mb-2 rounded">
+            <div class="row">
+              <div class="col-md-8">
+                <strong>{{ room.room_type }} Room</strong><br />
+                <small>Room Number: {{ room.room_number }}</small><br />
+                <small>Guests: {{ room.number_of_guests }}</small>
+              </div>
+              <div class="col-md-4 text-end">
+                <strong>£{{ "%.2f"|format(room.total_room_price) }}</strong>
+                {% if room.extra_guest_charge > 0 %}
+                <br /><small class="text-muted"
+                  >+ Extra guest: £{{ "%.2f"|format(room.extra_guest_charge)
+                  }}</small
+                >
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+
+          <hr />
+
+          <h5>Price Breakdown</h5>
+          <table class="table">
+            <tr>
+              <td>Total Room Price:</td>
+              <td class="text-end">
+                £{{ "%.2f"|format(booking.total_price) }}
+              </td>
+            </tr>
+            {% if booking.advance_discount_percent > 0 %}
+            <tr class="text-success">
+              <td>
+                Advance Booking Discount ({{ booking.advance_discount_percent
+                }}%):
+              </td>
+              <td class="text-end">
+                -£{{ "%.2f"|format(booking.discount_amount) }}
+              </td>
+            </tr>
+            {% endif %}
+            <tr class="table-primary">
+              <td><strong>Final Amount:</strong></td>
+              <td class="text-end">
+                <strong class="h4"
+                  >£{{ "%.2f"|format(booking.final_price) }}</strong
+                >
+              </td>
+            </tr>
+          </table>
+
+          <div class="alert alert-info">
+            <h6><i class="bi bi-info-circle"></i> Cancellation Policy</h6>
+            <ul class="mb-0 small">
+              <li>Free cancellation if cancelled 60+ days before check-in</li>
+              <li>50% charge if cancelled 30-60 days before check-in</li>
+              <li>100% charge if cancelled within 30 days of check-in</li>
+            </ul>
+          </div>
+
+          <div class="alert alert-success">
+            <i class="bi bi-check-circle"></i> A confirmation email has been
+            sent to {{ booking.email }}
+          </div>
+        </div>
+        <div class="card-footer text-center">
+          <button onclick="window.print()" class="btn btn-primary">
+            <i class="bi bi-printer"></i> Print Receipt
+          </button>
+          <a
+            href="{{ url_for('dashboard') }}#bookings"
+            class="btn btn-secondary"
+          >
+            <i class="bi bi-arrow-left"></i> Back to My Bookings
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @media print {
+    .navbar,
+    .card-footer,
+    .btn {
+      display: none;
+    }
+    .card {
+      border: none;
+    }
+  }
+</style>
+{% endblock %}

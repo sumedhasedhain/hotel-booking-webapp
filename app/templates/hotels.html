@@ -15,9 +15,13 @@
   .hotel-card {
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     background: white;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
   }
 
   .hotel-card:hover {
+    transform: translateY(-5px);
     box-shadow: 0 5px 15px rgba(44, 95, 124, 0.15);
   }
 
@@ -25,6 +29,12 @@
     height: 220px;
     object-fit: cover;
     width: 100%;
+  }
+
+  .hotel-card .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
   }
 
   .price-badge {
@@ -137,743 +147,90 @@
   </div>
 
   <!-- Results Count -->
-  <div class="mb-3">
-    <p class="text-muted" id="resultsCount">
-      Showing <strong id="countNumber">17</strong> hotels
-    </p>
+  <div class="mb-4">
+    <h5><span id="hotelCount"></span> hotels found</h5>
   </div>
 
   <!-- Hotels Grid -->
-  <div class="row g-4" id="hotelsGrid">
-    <!-- Aberdeen -->
+  <div class="row" id="hotelsGrid">
+    {% if hotels %} {% for hotel in hotels %}
     <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Aberdeen"
-      data-region="Scotland"
-      data-capacity="90"
-      data-price-peak="140"
-      data-price-off="70"
+      class="col-md-4 mb-4 hotel-item"
+      data-city="{{ hotel.city }}"
+      data-region="{{ hotel.region }}"
+      data-peak-price="{{ hotel.peak_season_price }}"
+      data-capacity="{{ hotel.total_rooms }}"
     >
-      <div class="hotel-card border rounded overflow-hidden h-100">
+      <div class="card hotel-card">
         <img
-          src="/images/homepage/edinburghHotel.jpg"
+          src="/images/homepage/{{ hotel.city|lower }}Hotel.jpg"
           class="img-fluid"
-          alt="Hotel in Aberdeen"
+          alt="Hotel in {{ hotel.city }}"
+          onerror="this.src='/images/homepage/slide1.jpg'"
         />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Aberdeen Grand Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Aberdeen, Scotland
+        <div class="card-body">
+          <h5 class="card-title">{{ hotel.name }}</h5>
+          <p class="mb-2">
+            <i class="bi bi-geo-alt-fill text-primary"></i> {{ hotel.city }}, {{
+            hotel.region }}
           </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 90 Rooms</span
+          <p class="card-text small">{{ hotel.description }}</p>
+
+          <div class="mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted small">Peak Season:</span>
+              <span class="price-badge"
+                >£{{ "%.2f"|format(hotel.peak_season_price) }}/night</span
+              >
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted small">Off-Peak:</span>
+              <span class="badge bg-secondary"
+                >£{{ "%.2f"|format(hotel.off_season_price) }}/night</span
+              >
+            </div>
+            <div class="mt-2">
+              <span class="capacity-badge">
+                <i class="bi bi-door-open"></i> {{ hotel.total_rooms }} Rooms
+              </span>
+            </div>
+          </div>
+
+          <div class="mt-auto pt-3">
+            <a
+              href="{{ url_for('hotel_details', hotel_id=hotel.id) }}"
+              class="btn btn-primary w-100"
             >
+              <i class="bi bi-info-circle"></i> View Details & Book
+            </a>
           </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£140/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£70/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_aberdeen')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
         </div>
       </div>
     </div>
-
-    <!-- Belfast -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Belfast"
-      data-region="Northern Ireland"
-      data-capacity="80"
-      data-price-peak="130"
-      data-price-off="70"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/cardiffHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in Belfast"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Belfast City Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Belfast, Northern Ireland
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 80 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£130/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£70/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_belfast')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
+    {% endfor %} {% else %}
+    <div class="col-12">
+      <div class="alert alert-info">
+        <h4>No hotels found</h4>
+        <p>Try adjusting your search filters.</p>
       </div>
     </div>
-
-    <!-- Birmingham -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Birmingham"
-      data-region="England"
-      data-capacity="110"
-      data-price-peak="150"
-      data-price-off="75"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/birminghamHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in Birmingham"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Birmingham Business Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Birmingham, England
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 110 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£150/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£75/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_birmingham')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Bristol -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Bristol"
-      data-region="England"
-      data-capacity="100"
-      data-price-peak="140"
-      data-price-off="70"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/slide1.jpg"
-          class="img-fluid"
-          alt="Hotel in Bristol"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Bristol Harbourside Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Bristol, England
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 100 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£140/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£70/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_bristol')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Cardiff -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Cardiff"
-      data-region="Wales"
-      data-capacity="90"
-      data-price-peak="130"
-      data-price-off="70"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/cardiffHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in Cardiff"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Cardiff Castle View Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Cardiff, Wales
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 90 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£130/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£70/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_cardiff')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Edinburgh -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Edinburgh"
-      data-region="Scotland"
-      data-capacity="120"
-      data-price-peak="160"
-      data-price-off="80"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/edinburghHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in Edinburgh"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Edinburgh Historic Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Edinburgh, Scotland
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 120 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£160/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£80/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_edinburgh')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Glasgow -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Glasgow"
-      data-region="Scotland"
-      data-capacity="140"
-      data-price-peak="150"
-      data-price-off="75"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/glasgowHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in Glasgow"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Glasgow Riverside Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Glasgow, Scotland
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 140 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£150/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£75/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_glasgow')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- London -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="London"
-      data-region="England"
-      data-capacity="160"
-      data-price-peak="200"
-      data-price-off="100"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/londonHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in London"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">London Luxury Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> London, England
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 160 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£200/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£100/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_london')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Manchester -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Manchester"
-      data-region="England"
-      data-capacity="150"
-      data-price-peak="180"
-      data-price-off="90"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/manchesterHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in Manchester"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Manchester City Centre Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Manchester, England
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 150 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£180/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£90/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_manchester')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Newcastle -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Newcastle"
-      data-region="England"
-      data-capacity="90"
-      data-price-peak="120"
-      data-price-off="70"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/slide2.jpg"
-          class="img-fluid"
-          alt="Hotel in Newcastle"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Newcastle Quayside Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Newcastle, England
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 90 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£120/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£70/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_newcastle')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Norwich -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Norwich"
-      data-region="England"
-      data-capacity="90"
-      data-price-peak="130"
-      data-price-off="70"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/slide3.jpg"
-          class="img-fluid"
-          alt="Hotel in Norwich"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Norwich Cathedral Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Norwich, England
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 90 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£130/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£70/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_norwich')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Nottingham -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Nottingham"
-      data-region="England"
-      data-capacity="110"
-      data-price-peak="130"
-      data-price-off="70"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/slide4.jpg"
-          class="img-fluid"
-          alt="Hotel in Nottingham"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Nottingham Castle Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Nottingham, England
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 110 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£130/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£70/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_nottingham')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Oxford -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Oxford"
-      data-region="England"
-      data-capacity="90"
-      data-price-peak="180"
-      data-price-off="90"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/londonHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in Oxford"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Oxford University Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Oxford, England
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 90 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£180/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£90/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_oxford')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Plymouth -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Plymouth"
-      data-region="England"
-      data-capacity="80"
-      data-price-peak="180"
-      data-price-off="90"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/slide1.jpg"
-          class="img-fluid"
-          alt="Hotel in Plymouth"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Plymouth Waterfront Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Plymouth, England
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 80 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£180/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£90/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_plymouth')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Swansea -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Swansea"
-      data-region="Wales"
-      data-capacity="70"
-      data-price-peak="130"
-      data-price-off="70"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/cardiffHotel.jpg"
-          class="img-fluid"
-          alt="Hotel in Swansea"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Swansea Bay Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Swansea, Wales
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 70 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£130/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£70/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_swansea')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Bournemouth -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Bournemouth"
-      data-region="England"
-      data-capacity="90"
-      data-price-peak="130"
-      data-price-off="70"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/slide2.jpg"
-          class="img-fluid"
-          alt="Hotel in Bournemouth"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Bournemouth Beach Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Bournemouth, England
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 90 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£130/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£70/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_bournemouth')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <!-- Kent -->
-    <div
-      class="col-lg-4 col-md-6 hotel-item"
-      data-city="Kent"
-      data-region="England"
-      data-capacity="100"
-      data-price-peak="140"
-      data-price-off="80"
-    >
-      <div class="hotel-card border rounded overflow-hidden h-100">
-        <img
-          src="/images/homepage/slide3.jpg"
-          class="img-fluid"
-          alt="Hotel in Kent"
-        />
-        <div class="card-body p-4">
-          <h5 class="mb-2">Kent Countryside Hotel</h5>
-          <p class="text-muted mb-2">
-            <i class="bi bi-geo-alt"></i> Kent, England
-          </p>
-          <div class="mb-3">
-            <span class="capacity-badge me-2"
-              ><i class="bi bi-door-open"></i> 100 Rooms</span
-            >
-          </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted d-block">Peak Season</small>
-              <span class="price-badge">£140/night</span>
-            </div>
-            <div>
-              <small class="text-muted d-block">Off-Peak</small>
-              <span class="price-badge">£80/night</span>
-            </div>
-          </div>
-          <a href="{{url_for('hotel_kent')}}" class="btn btn-outline-primary w-100 mt-3"
-            >View Details</a
-          >
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- No Results Message -->
-  <div id="noResults" class="text-center py-5" style="display: none">
-    <i
-      class="bi bi-search"
-      style="font-size: 3rem; color: var(--text-light)"
-    ></i>
-    <h4 class="mt-3">No Hotels Found</h4>
-    <p class="text-muted">Try adjusting your filters to see more results.</p>
+    {% endif %}
   </div>
 </div>
 
-{% endblock %} {% block scripts %}
 <script>
-  // Filter and sort hotels
+  // Update hotel count on page load
+  document.addEventListener("DOMContentLoaded", function () {
+    updateHotelCount();
+  });
+
+  function updateHotelCount() {
+    const visibleHotels = document.querySelectorAll(
+      ".hotel-item:not(.d-none)"
+    ).length;
+    document.getElementById("hotelCount").textContent = visibleHotels;
+  }
+
   function applyFilters() {
     const cityFilter = document
       .getElementById("cityFilter")
@@ -881,98 +238,69 @@
     const regionFilter = document.getElementById("regionFilter").value;
     const sortFilter = document.getElementById("sortFilter").value;
 
-    let hotels = Array.from(document.querySelectorAll(".hotel-item"));
-    let visibleCount = 0;
+    const hotels = Array.from(document.querySelectorAll(".hotel-item"));
 
     // Filter hotels
     hotels.forEach((hotel) => {
-      const city = hotel.dataset.city.toLowerCase();
-      const region = hotel.dataset.region;
+      const city = hotel.getAttribute("data-city").toLowerCase();
+      const region = hotel.getAttribute("data-region");
 
-      let showHotel = true;
+      let show = true;
 
-      // City filter
       if (cityFilter && !city.includes(cityFilter)) {
-        showHotel = false;
+        show = false;
       }
 
-      // Region filter
       if (regionFilter && region !== regionFilter) {
-        showHotel = false;
+        show = false;
       }
 
-      if (showHotel) {
-        hotel.style.display = "block";
-        visibleCount++;
-      } else {
-        hotel.style.display = "none";
-      }
+      hotel.classList.toggle("d-none", !show);
     });
-
-    // Get visible hotels for sorting
-    let visibleHotels = hotels.filter((h) => h.style.display !== "none");
 
     // Sort hotels
-    if (sortFilter === "name") {
-      visibleHotels.sort((a, b) =>
-        a.dataset.city.localeCompare(b.dataset.city)
-      );
-    } else if (sortFilter === "price-low") {
-      visibleHotels.sort(
-        (a, b) => parseInt(a.dataset.priceOff) - parseInt(b.dataset.priceOff)
-      );
-    } else if (sortFilter === "price-high") {
-      visibleHotels.sort(
-        (a, b) => parseInt(b.dataset.pricePeak) - parseInt(a.dataset.pricePeak)
-      );
-    } else if (sortFilter === "capacity-high") {
-      visibleHotels.sort(
-        (a, b) => parseInt(b.dataset.capacity) - parseInt(a.dataset.capacity)
-      );
-    }
+    const visibleHotels = hotels.filter((h) => !h.classList.contains("d-none"));
 
-    // Reorder DOM elements
-    const grid = document.getElementById("hotelsGrid");
-    visibleHotels.forEach((hotel) => {
-      grid.appendChild(hotel);
+    visibleHotels.sort((a, b) => {
+      if (sortFilter === "name") {
+        return a
+          .getAttribute("data-city")
+          .localeCompare(b.getAttribute("data-city"));
+      } else if (sortFilter === "price-low") {
+        return (
+          parseFloat(a.getAttribute("data-peak-price")) -
+          parseFloat(b.getAttribute("data-peak-price"))
+        );
+      } else if (sortFilter === "price-high") {
+        return (
+          parseFloat(b.getAttribute("data-peak-price")) -
+          parseFloat(a.getAttribute("data-peak-price"))
+        );
+      } else if (sortFilter === "capacity-high") {
+        return (
+          parseInt(b.getAttribute("data-capacity")) -
+          parseInt(a.getAttribute("data-capacity"))
+        );
+      }
+      return 0;
     });
 
-    // Update results count
-    document.getElementById("countNumber").textContent = visibleCount;
+    const grid = document.getElementById("hotelsGrid");
+    visibleHotels.forEach((hotel) => grid.appendChild(hotel));
 
-    // Show/hide no results message
-    if (visibleCount === 0) {
-      document.getElementById("noResults").style.display = "block";
-    } else {
-      document.getElementById("noResults").style.display = "none";
-    }
+    updateHotelCount();
   }
 
-  // Reset all filters
   function resetFilters() {
     document.getElementById("cityFilter").value = "";
     document.getElementById("regionFilter").value = "";
     document.getElementById("sortFilter").value = "name";
 
-    const hotels = document.querySelectorAll(".hotel-item");
-    hotels.forEach((hotel) => {
-      hotel.style.display = "block";
+    document.querySelectorAll(".hotel-item").forEach((hotel) => {
+      hotel.classList.remove("d-none");
     });
 
-    document.getElementById("countNumber").textContent = hotels.length;
-    document.getElementById("noResults").style.display = "none";
-
-    // Reset order
-    applyFilters();
+    updateHotelCount();
   }
-
-  // Live search on typing
-  document.getElementById("cityFilter").addEventListener("input", applyFilters);
-  document
-    .getElementById("regionFilter")
-    .addEventListener("change", applyFilters);
-  document
-    .getElementById("sortFilter")
-    .addEventListener("change", applyFilters);
 </script>
 {% endblock %}

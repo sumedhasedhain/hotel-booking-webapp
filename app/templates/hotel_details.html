@@ -1,0 +1,270 @@
+{% extends "base.html" %} {% block title %}{{ hotel.name }} - World Hotels{%
+endblock %} {% block body %}
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-8">
+      <h1>{{ hotel.name }}</h1>
+      <p class="lead">
+        <i class="bi bi-geo-alt"></i> {{ hotel.city }}, {{ hotel.region }}
+      </p>
+
+      <div class="card mb-4">
+        <div class="card-body">
+          <h4>About This Hotel</h4>
+          <p>{{ hotel.description }}</p>
+
+          <h5 class="mt-4">Pricing</h5>
+          <div class="row">
+            <div class="col-md-6">
+              <strong>Peak Season Rate:</strong><br />
+              <span class="text-success h5"
+                >£{{ "%.2f"|format(hotel.peak_season_price) }}</span
+              >
+              per night<br />
+              <small class="text-muted"
+                >(April-August, November-December)</small
+              >
+            </div>
+            <div class="col-md-6">
+              <strong>Off-Peak Season Rate:</strong><br />
+              <span class="text-primary h5"
+                >£{{ "%.2f"|format(hotel.off_season_price) }}</span
+              >
+              per night<br />
+              <small class="text-muted"
+                >(January-March, September-October)</small
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header">
+          <h4 class="mb-0">Available Room Types</h4>
+        </div>
+        <div class="card-body">
+          {% for room_type in room_types %}
+          <div class="border p-3 mb-3 rounded">
+            <div class="row align-items-center">
+              <div class="col-md-8">
+                <h5>{{ room_type.type_name }} Room</h5>
+                <p class="mb-1">{{ room_type.description }}</p>
+                <p class="mb-1">
+                  <strong>Max Guests:</strong> {{ room_type.max_guests }} |
+                  <strong>Available Rooms:</strong> {{ room_type.available_rooms
+                  }}
+                </p>
+                <small class="text-muted">
+                  {% if room_type.type_name == 'Double' %} Base price + 20% |
+                  Extra 10% for 2nd guest {% elif room_type.type_name ==
+                  'Family' %} Base price + 50% {% else %} Standard pricing {%
+                  endif %}
+                </small>
+              </div>
+              <div class="col-md-4 text-end">
+                {% if room_type.available_rooms > 0 %}
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  data-bs-toggle="modal"
+                  data-bs-target="#bookingModal"
+                  data-room-type-id="{{ room_type.id }}"
+                  data-room-type-name="{{ room_type.type_name }}"
+                  data-max-guests="{{ room_type.max_guests }}"
+                >
+                  Book Now
+                </button>
+                {% else %}
+                <span class="badge bg-secondary">Fully Booked</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h4 class="mb-0">Room Features</h4>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-6 col-md-3 mb-3 text-center">
+              <i class="bi bi-wifi h2"></i>
+              <p class="mb-0">Free WiFi</p>
+            </div>
+            <div class="col-6 col-md-3 mb-3 text-center">
+              <i class="bi bi-tv h2"></i>
+              <p class="mb-0">Smart TV</p>
+            </div>
+            <div class="col-6 col-md-3 mb-3 text-center">
+              <i class="bi bi-cup-straw h2"></i>
+              <p class="mb-0">Mini Bar</p>
+            </div>
+            <div class="col-6 col-md-3 mb-3 text-center">
+              <i class="bi bi-egg-fried h2"></i>
+              <p class="mb-0">Breakfast</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card sticky-top" style="top: 20px">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Booking Information</h5>
+        </div>
+        <div class="card-body">
+          <h6>Advance Booking Discounts:</h6>
+          <ul class="list-unstyled">
+            <li>
+              <i class="bi bi-check-circle text-success"></i> 30% off (80-90
+              days)
+            </li>
+            <li>
+              <i class="bi bi-check-circle text-success"></i> 20% off (60-79
+              days)
+            </li>
+            <li>
+              <i class="bi bi-check-circle text-success"></i> 10% off (45-59
+              days)
+            </li>
+          </ul>
+
+          <h6 class="mt-3">Cancellation Policy:</h6>
+          <ul class="list-unstyled small">
+            <li>60+ days: No charge</li>
+            <li>30-60 days: 50% charge</li>
+            <li>&lt;30 days: 100% charge</li>
+          </ul>
+
+          <h6 class="mt-3">Booking Limits:</h6>
+          <ul class="list-unstyled small">
+            <li>Maximum 30 days stay</li>
+            <li>Up to 3 months advance</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Booking Modal -->
+<div class="modal fade" id="bookingModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form
+        method="POST"
+        action="{{ url_for('book_hotel', hotel_id=hotel.id) }}"
+      >
+        <div class="modal-header">
+          <h5 class="modal-title">Book <span id="roomTypeName"></span> Room</h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="room_type_id" id="roomTypeId" />
+
+          <div class="mb-3">
+            <label class="form-label">Check-in Date</label>
+            <input
+              type="date"
+              class="form-control"
+              name="check_in"
+              required
+              min="{{ min_date }}"
+              max="{{ max_date }}"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Check-out Date</label>
+            <input
+              type="date"
+              class="form-control"
+              name="check_out"
+              required
+              min="{{ min_checkout_date }}"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Number of Guests</label>
+            <select
+              class="form-select"
+              name="number_of_guests"
+              id="numGuests"
+              required
+            >
+              <option value="">Select...</option>
+            </select>
+          </div>
+
+          <div class="alert alert-info small">
+            <i class="bi bi-info-circle"></i> Final price will be calculated
+            based on dates, room type, and guests.
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Payment Method</label>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary flex-fill">
+                <i class="bi bi-credit-card"></i> Pay Now
+              </button>
+              <button
+                type="submit"
+                class="btn btn-primary flex-fill"
+                style="background-color: #0070ba; border-color: #0070ba"
+              >
+                <i class="bi bi-paypal"></i> PayPal
+              </button>
+            </div>
+            <small class="text-muted d-block mt-2">
+              <i class="bi bi-shield-check"></i> Secure payment processing
+            </small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Populate modal with room type details
+  document
+    .getElementById("bookingModal")
+    .addEventListener("show.bs.modal", function (event) {
+      const button = event.relatedTarget;
+      const roomTypeId = button.getAttribute("data-room-type-id");
+      const roomTypeName = button.getAttribute("data-room-type-name");
+      const maxGuests = parseInt(button.getAttribute("data-max-guests"));
+
+      document.getElementById("roomTypeId").value = roomTypeId;
+      document.getElementById("roomTypeName").textContent = roomTypeName;
+
+      // Populate guest options
+      const guestSelect = document.getElementById("numGuests");
+      guestSelect.innerHTML = '<option value="">Select...</option>';
+      for (let i = 1; i <= maxGuests; i++) {
+        guestSelect.innerHTML += `<option value="${i}">${i} Guest${
+          i > 1 ? "s" : ""
+        }</option>`;
+      }
+    });
+</script>
+{% endblock %}

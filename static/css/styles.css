@@ -133,6 +133,11 @@ body {
   height: 140px;
   object-fit: cover;
   border-radius: 12px;
+  transition: transform 0.5s ease;
+}
+
+.image-placeholder:hover img {
+  transform: scale(1.1);
 }
 
 /* XYZ Section */
