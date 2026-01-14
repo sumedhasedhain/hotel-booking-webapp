@@ -1,0 +1,66 @@
+{% extends 'admin/base_admin.html' %} {% block title %}Manage Bookings{%
+endblock %} {% block content %}
+<div class="card mb-4">
+  <div class="card-header">
+    <i class="bi bi-calendar-check me-1"></i> All Bookings
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Ref</th>
+            <th>User</th>
+            <th>Hotel</th>
+            <th>Dates</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Booked On</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in bookings %}
+          <tr>
+            <td><strong>{{ booking.booking_reference }}</strong></td>
+            <td>{{ booking.username }}</td>
+            <td>{{ booking.hotel_name }}</td>
+            <td>
+              {{ booking.check_in_date }}<br />
+              <small class="text-muted">to {{ booking.check_out_date }}</small>
+            </td>
+            <td>£{{ "%.2f"|format(booking.total_price) }}</td>
+            <td>
+              <span
+                class="badge bg-{{ 'success' if booking.booking_status == 'confirmed' else 'danger' if booking.booking_status == 'cancelled' else 'warning' }}"
+              >
+                {{ booking.booking_status }}
+              </span>
+            </td>
+            <td>{{ booking.booking_date }}</td>
+            <td>
+              {% if booking.booking_status == 'confirmed' %}
+              <a
+                href="{{ url_for('admin_cancel_booking', id=booking.id) }}"
+                class="btn btn-sm btn-danger"
+                onclick="return confirm('Are you sure you want to cancel this booking? This will set status to cancelled.')"
+                title="Cancel Booking"
+              >
+                Cancel
+              </a>
+              {% else %}
+              <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="9" class="text-center">No bookings found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

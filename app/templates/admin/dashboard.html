@@ -1,0 +1,122 @@
+{% extends 'admin/base_admin.html' %} {% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-3">
+    <div class="card bg-primary text-white mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Hotels</h5>
+        <h2 class="card-text">{{ stats.hotels }}</h2>
+      </div>
+      <div
+        class="card-footer d-flex align-items-center justify-content-between"
+      >
+        <a
+          class="small text-white stretched-link"
+          href="{{ url_for('admin_hotels') }}"
+          >View Details</a
+        >
+        <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-success text-white mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Bookings</h5>
+        <h2 class="card-text">{{ stats.bookings }}</h2>
+      </div>
+      <div
+        class="card-footer d-flex align-items-center justify-content-between"
+      >
+        <a
+          class="small text-white stretched-link"
+          href="{{ url_for('admin_bookings') }}"
+          >View Details</a
+        >
+        <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-warning text-dark mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Users</h5>
+        <h2 class="card-text">{{ stats.users }}</h2>
+      </div>
+      <div
+        class="card-footer d-flex align-items-center justify-content-between"
+      >
+        <div class="small text-dark">Registered Users</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-info text-white mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Revenue</h5>
+        <h2 class="card-text">£{{ "%.2f"|format(stats.revenue) }}</h2>
+      </div>
+      <div
+        class="card-footer d-flex align-items-center justify-content-between"
+      >
+        <div class="small text-white">Total Confirmed</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="card mb-4">
+      <div class="card-header">
+        <i class="bi bi-table me-1"></i>
+        Recent Bookings
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>Booking Ref</th>
+                <th>User</th>
+                <th>Hotel</th>
+                <th>Check In</th>
+                <th>Nights</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for booking in recent_bookings %}
+              <tr>
+                <td>{{ booking.booking_reference }}</td>
+                <td>{{ booking.username }}</td>
+                <td>{{ booking.hotel_name }}</td>
+                <td>{{ booking.check_in_date }}</td>
+                <td>{{ booking.number_of_nights }}</td>
+                <td>£{{ "%.2f"|format(booking.total_price) }}</td>
+                <td>
+                  <span
+                    class="badge bg-{{ 'success' if booking.booking_status == 'confirmed' else 'danger' if booking.booking_status == 'cancelled' else 'warning' }}"
+                  >
+                    {{ booking.booking_status }}
+                  </span>
+                </td>
+                <td>{{ booking.booking_date }}</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="8" class="text-center">
+                  No recent bookings found.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

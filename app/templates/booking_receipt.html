@@ -66,9 +66,7 @@ booking.booking_reference }}{% endblock %} {% block body %}
           </div>
 
           <p>
-            <strong>Duration:</strong> {{ booking.number_of_nights }}
-            night(s)<br />
-            <strong>Guests:</strong> {{ booking.number_of_guests }}
+            <strong>Duration:</strong> {{ booking.number_of_nights }} night(s)
           </p>
 
           <hr />
@@ -78,18 +76,10 @@ booking.booking_reference }}{% endblock %} {% block body %}
           <div class="border p-3 mb-2 rounded">
             <div class="row">
               <div class="col-md-8">
-                <strong>{{ room.room_type }} Room</strong><br />
-                <small>Room Number: {{ room.room_number }}</small><br />
-                <small>Guests: {{ room.number_of_guests }}</small>
+                <strong>{{ room.room_type }} Room</strong>
               </div>
               <div class="col-md-4 text-end">
-                <strong>£{{ "%.2f"|format(room.total_room_price) }}</strong>
-                {% if room.extra_guest_charge > 0 %}
-                <br /><small class="text-muted"
-                  >+ Extra guest: £{{ "%.2f"|format(room.extra_guest_charge)
-                  }}</small
-                >
-                {% endif %}
+                <strong>£{{ "%.2f"|format(room.room_price) }}</strong>
               </div>
             </div>
           </div>
@@ -99,28 +89,11 @@ booking.booking_reference }}{% endblock %} {% block body %}
 
           <h5>Price Breakdown</h5>
           <table class="table">
-            <tr>
-              <td>Total Room Price:</td>
-              <td class="text-end">
-                £{{ "%.2f"|format(booking.total_price) }}
-              </td>
-            </tr>
-            {% if booking.advance_discount_percent > 0 %}
-            <tr class="text-success">
-              <td>
-                Advance Booking Discount ({{ booking.advance_discount_percent
-                }}%):
-              </td>
-              <td class="text-end">
-                -£{{ "%.2f"|format(booking.discount_amount) }}
-              </td>
-            </tr>
-            {% endif %}
             <tr class="table-primary">
-              <td><strong>Final Amount:</strong></td>
+              <td><strong>Total Amount:</strong></td>
               <td class="text-end">
                 <strong class="h4"
-                  >£{{ "%.2f"|format(booking.final_price) }}</strong
+                  >£{{ "%.2f"|format(booking.total_price) }}</strong
                 >
               </td>
             </tr>

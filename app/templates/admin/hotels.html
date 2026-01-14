@@ -1,0 +1,65 @@
+{% extends 'admin/base_admin.html' %} {% block title %}Manage Hotels{% endblock
+%} {% block content %}
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-building me-1"></i> All Hotels</span>
+    <a href="{{ url_for('admin_add_hotel') }}" class="btn btn-primary btn-sm"
+      ><i class="bi bi-plus-lg"></i> Add New Hotel</a
+    >
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-hover">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>City</th>
+            <th>Region</th>
+            <th>Rooms</th>
+            <th>Peak Price</th>
+            <th>Off Price</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for hotel in hotels %}
+          <tr>
+            <td>{{ hotel.id }}</td>
+            <td>{{ hotel.name }}</td>
+            <td>{{ hotel.city }}</td>
+            <td>{{ hotel.region }}</td>
+            <td>{{ hotel.total_rooms }}</td>
+            <td>£{{ "%.2f"|format(hotel.peak_season_price) }}</td>
+            <td>£{{ "%.2f"|format(hotel.off_season_price) }}</td>
+            <td>
+              <div class="btn-group" role="group">
+                <a
+                  href="{{ url_for('admin_edit_hotel', id=hotel.id) }}"
+                  class="btn btn-sm btn-warning"
+                  title="Edit"
+                >
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <a
+                  href="{{ url_for('admin_delete_hotel', id=hotel.id) }}"
+                  class="btn btn-sm btn-danger"
+                  onclick="return confirm('Are you sure you want to delete this hotel? This action cannot be undone and will delete associated bookings/rooms.')"
+                  title="Delete"
+                >
+                  <i class="bi bi-trash"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="text-center">No hotels found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'admin/base_admin.html' %} {% block title %}Add New Hotel{% endblock
+%} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header">
+        <i class="bi bi-plus-circle me-1"></i> Add Hotel Details
+      </div>
+      <div class="card-body">
+        <form action="{{ url_for('admin_add_hotel') }}" method="POST">
+          <div class="mb-3">
+            <label for="name" class="form-label">Hotel Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="name"
+              name="name"
+              required
+            />
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="city" class="form-label">City</label>
+              <input
+                type="text"
+                class="form-control"
+                id="city"
+                name="city"
+                required
+              />
+            </div>
+            <div class="col-md-6">
+              <label for="region" class="form-label">Region</label>
+              <select class="form-select" id="region" name="region" required>
+                <option value="Scotland">Scotland</option>
+                <option value="England">England</option>
+                <option value="Wales">Wales</option>
+                <option value="Northern Ireland">Northern Ireland</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label for="total_rooms" class="form-label">Total Rooms</label>
+              <input
+                type="number"
+                class="form-control"
+                id="total_rooms"
+                name="total_rooms"
+                min="1"
+                required
+              />
+            </div>
+            <div class="col-md-4">
+              <label for="peak_price" class="form-label"
+                >Peak Season Price (£)</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="peak_price"
+                name="peak_price"
+                step="0.01"
+                min="0"
+                required
+              />
+            </div>
+            <div class="col-md-4">
+              <label for="off_price" class="form-label"
+                >Off Season Price (£)</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="off_price"
+                name="off_price"
+                step="0.01"
+                min="0"
+                required
+              />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea
+              class="form-control"
+              id="description"
+              name="description"
+              rows="4"
+            ></textarea>
+          </div>
+          <div class="d-flex justify-content-end">
+            <a
+              href="{{ url_for('admin_hotels') }}"
+              class="btn btn-secondary me-2"
+              >Cancel</a
+            >
+            <button type="submit" class="btn btn-success">Save Hotel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

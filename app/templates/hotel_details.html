@@ -51,9 +51,7 @@ endblock %} {% block body %}
                 <h5>{{ room_type.type_name }} Room</h5>
                 <p class="mb-1">{{ room_type.description }}</p>
                 <p class="mb-1">
-                  <strong>Max Guests:</strong> {{ room_type.max_guests }} |
-                  <strong>Available Rooms:</strong> {{ room_type.available_rooms
-                  }}
+                  <strong>Max Guests:</strong> {{ room_type.max_guests }}
                 </p>
                 <small class="text-muted">
                   {% if room_type.type_name == 'Double' %} Base price + 20% |
@@ -63,7 +61,6 @@ endblock %} {% block body %}
                 </small>
               </div>
               <div class="col-md-4 text-end">
-                {% if room_type.available_rooms > 0 %}
                 <button
                   type="button"
                   class="btn btn-primary"
@@ -75,9 +72,6 @@ endblock %} {% block body %}
                 >
                   Book Now
                 </button>
-                {% else %}
-                <span class="badge bg-secondary">Fully Booked</span>
-                {% endif %}
               </div>
             </div>
           </div>
