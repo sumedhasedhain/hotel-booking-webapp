@@ -219,7 +219,6 @@
 </div>
 
 <script>
-  // Update hotel count on page load
   document.addEventListener("DOMContentLoaded", function () {
     updateHotelCount();
   });
@@ -240,7 +239,6 @@
 
     const hotels = Array.from(document.querySelectorAll(".hotel-item"));
 
-    // Filter hotels
     hotels.forEach((hotel) => {
       const city = hotel.getAttribute("data-city").toLowerCase();
       const region = hotel.getAttribute("data-region");
@@ -258,7 +256,6 @@
       hotel.classList.toggle("d-none", !show);
     });
 
-    // Sort hotels
     const visibleHotels = hotels.filter((h) => !h.classList.contains("d-none"));
 
     visibleHotels.sort((a, b) => {
