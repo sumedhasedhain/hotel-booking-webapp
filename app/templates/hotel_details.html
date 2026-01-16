@@ -108,7 +108,16 @@ endblock %} {% block body %}
 
     <div class="col-md-4">
       <div class="card sticky-top" style="top: 20px">
-        <div class="card-header bg-primary text-white">
+        <div
+          class="card-header text-white"
+          style="
+            background: linear-gradient(
+              135deg,
+              var(--royal-blue) 0%,
+              var(--dark-royal-blue) 100%
+            );
+          "
+        >
           <h5 class="mb-0">Booking Information</h5>
         </div>
         <div class="card-body">
@@ -214,7 +223,7 @@ endblock %} {% block body %}
               <button
                 type="submit"
                 class="btn btn-primary flex-fill"
-                style="background-color: #0070ba; border-color: #0070ba"
+                style="background-color: var(--gold); border-color: var(--gold)"
               >
                 <i class="bi bi-paypal"></i> PayPal
               </button>

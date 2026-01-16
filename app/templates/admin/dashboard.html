@@ -46,7 +46,12 @@
       <div
         class="card-footer d-flex align-items-center justify-content-between"
       >
-        <div class="small text-dark">Registered Users</div>
+        <a
+          class="small text-white stretched-link"
+          href="{{ url_for('admin_users') }}"
+          >View Users</a
+        >
+        <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
       </div>
     </div>
   </div>

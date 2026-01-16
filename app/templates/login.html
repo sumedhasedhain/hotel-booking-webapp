@@ -4,8 +4,21 @@
     <title>Login Page</title>
     <link href="/css/bootstrap.min.css" rel="stylesheet" />
     <style>
+      :root {
+        --royal-blue: #1e3a8a;
+        --light-royal-blue: #3b5998;
+        --dark-royal-blue: #0f1d44;
+        --gold: #d4af37;
+        --light-gold: #f4d03f;
+        --dark-gold: #b8941f;
+        --white-smoke: #f8f9fa;
+      }
       body {
-        background: linear-gradient(135deg, #ebe5e0 0%, #ffffff 100%);
+        background: linear-gradient(
+          135deg,
+          var(--white-smoke) 0%,
+          #ffffff 100%
+        );
         min-height: 100vh;
         display: flex;
         align-items: center;
@@ -14,15 +27,19 @@
       }
       .login-box {
         width: 400px;
-        background: linear-gradient(135deg, #ffffff 0%, #ebe5e0 100%);
+        background: linear-gradient(
+          135deg,
+          #ffffff 0%,
+          rgba(30, 58, 138, 0.03) 100%
+        );
         padding: 40px;
         border-radius: 15px;
-        box-shadow: 0 10px 30px rgba(50, 50, 50, 0.2);
-        border: 2px solid #DDD0C8;
+        box-shadow: 0 10px 30px rgba(30, 58, 138, 0.2);
+        border: 2px solid var(--gold);
       }
       .login-title {
         text-align: center;
-        color: #323232;
+        color: var(--royal-blue);
         margin-bottom: 30px;
         font-weight: 700;
         font-size: 2rem;
@@ -32,28 +49,32 @@
       }
       .form-label {
         font-weight: 600;
-        color: #323232;
+        color: var(--royal-blue);
         display: block;
         margin-bottom: 8px;
       }
       .form-input {
         width: 100%;
         padding: 12px;
-        border: 2px solid #DDD0C8;
+        border: 2px solid var(--gold);
         border-radius: 8px;
         font-size: 14px;
         background-color: white;
         transition: border-color 0.3s ease, box-shadow 0.3s ease;
       }
       .form-input:focus {
-        border-color: #323232;
+        border-color: var(--royal-blue);
         outline: none;
-        box-shadow: 0 0 0 3px rgba(221, 208, 200, 0.3);
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15);
       }
       .login-button {
         width: 100%;
         padding: 14px;
-        background: linear-gradient(135deg, #323232 0%, #1a1a1a 100%);
+        background: linear-gradient(
+          135deg,
+          var(--royal-blue) 0%,
+          var(--dark-royal-blue) 100%
+        );
         color: white;
         border: none;
         border-radius: 8px;
@@ -63,9 +84,13 @@
         transition: transform 0.2s ease, box-shadow 0.3s ease;
       }
       .login-button:hover {
-        background: linear-gradient(135deg, #1a1a1a 0%, #323232 100%);
+        background: linear-gradient(
+          135deg,
+          var(--dark-royal-blue) 0%,
+          var(--royal-blue) 100%
+        );
         transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(50, 50, 50, 0.3);
+        box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
       }
       .register-link {
         text-align: center;
@@ -76,13 +101,13 @@
         margin: 10px 0;
       }
       .register-link a {
-        color: #323232;
+        color: var(--royal-blue);
         text-decoration: none;
         font-weight: 600;
         transition: color 0.3s ease;
       }
       .register-link a:hover {
-        color: #666666;
+        color: var(--gold);
         text-decoration: underline;
       }
       .message {
@@ -92,14 +117,14 @@
         text-align: center;
       }
       .success {
-        background-color: #e6f9f4;
-        color: #323232;
-        border: 2px solid #DDD0C8;
+        background-color: rgba(212, 175, 55, 0.1);
+        color: var(--royal-blue);
+        border: 2px solid var(--gold);
       }
       .error {
         background-color: #f5e6e0;
         color: #8b4513;
-        border: 2px solid #c9bdb5;
+        border: 2px solid #dc3545;
       }
     </style>
   </head>
