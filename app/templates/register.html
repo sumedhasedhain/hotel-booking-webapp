@@ -3,22 +3,10 @@
   <head>
     <title>Register Page</title>
     <link href="/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/css/styles.css" rel="stylesheet" />
     <style>
-      :root {
-        --royal-blue: #1e3a8a;
-        --light-royal-blue: #3b5998;
-        --dark-royal-blue: #0f1d44;
-        --gold: #d4af37;
-        --light-gold: #f4d03f;
-        --dark-gold: #b8941f;
-        --white-smoke: #f8f9fa;
-      }
       body {
-        background: linear-gradient(
-          135deg,
-          var(--white-smoke) 0%,
-          #ffffff 100%
-        );
+        background: var(--white-smoke);
         min-height: 100vh;
         display: flex;
         align-items: center;
@@ -27,11 +15,7 @@
       }
       .register-box {
         width: 400px;
-        background: linear-gradient(
-          135deg,
-          #ffffff 0%,
-          rgba(30, 58, 138, 0.03) 100%
-        );
+        background: #ffffff;
         padding: 40px;
         border-radius: 15px;
         box-shadow: 0 10px 30px rgba(30, 58, 138, 0.2);
@@ -70,11 +54,7 @@
       .register-button {
         width: 100%;
         padding: 14px;
-        background: linear-gradient(
-          135deg,
-          var(--royal-blue) 0%,
-          var(--dark-royal-blue) 100%
-        );
+        background: var(--royal-blue);
         color: white;
         border: none;
         border-radius: 8px;
@@ -84,11 +64,7 @@
         transition: transform 0.2s ease, box-shadow 0.3s ease;
       }
       .register-button:hover {
-        background: linear-gradient(
-          135deg,
-          var(--dark-royal-blue) 0%,
-          var(--royal-blue) 100%
-        );
+        background: var(--dark-royal-blue);
         transform: translateY(-2px);
         box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
       }

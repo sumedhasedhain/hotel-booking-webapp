@@ -252,6 +252,9 @@ def edit_profile():
         else:
             msg = 'Database connection failed!'
     
+    # Redirect based on user role
+    if session.get('role') == 'admin':
+        return redirect(url_for('admin_dashboard'))
     return redirect(url_for('dashboard'))
 
 # Delete Account
@@ -642,9 +645,13 @@ def admin_dashboard():
         """)
         recent_bookings = cursor.fetchall()
         
+        # Get admin user details
+        cursor.execute("SELECT * FROM users WHERE id = %s", (session['id'],))
+        user = cursor.fetchone()
+        
         cursor.close()
         db.close()
-        return render_template('admin/dashboard.html', stats=stats, recent_bookings=recent_bookings, active_page='dashboard')
+        return render_template('admin/dashboard.html', stats=stats, recent_bookings=recent_bookings, user=user, active_page='dashboard')
     return "Database error"
 
 @app.route('/admin/hotels')

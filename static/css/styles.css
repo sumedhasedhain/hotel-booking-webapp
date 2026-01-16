@@ -17,7 +17,7 @@
 body {
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   color: var(--text-dark);
-  background: linear-gradient(135deg, var(--white-smoke) 0%, #ffffff 100%);
+  background: var(--white-smoke);
   min-height: 100vh;
 }
 
@@ -79,11 +79,7 @@ body {
 
 .navbar {
   padding: 1rem 1rem;
-  background: linear-gradient(
-    90deg,
-    var(--royal-blue) 0%,
-    var(--dark-royal-blue) 100%
-  ) !important;
+  background: var(--dark-royal-blue) !important;
   box-shadow: 0 4px 15px rgba(30, 58, 138, 0.3);
 }
 
@@ -102,6 +98,22 @@ body {
 }
 
 .navbar .nav-link:hover {
+  color: var(--light-gold) !important;
+}
+
+/* Navbar toggler icon for mobile */
+.navbar-toggler {
+  border-color: rgba(255, 255, 255, 0.5);
+  padding: 0.5rem 0.75rem;
+}
+
+.navbar-toggler:focus {
+  box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.25);
+}
+
+.navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.95%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
   color: var(--light-gold) !important;
 }
 
@@ -126,7 +138,7 @@ body {
 
 /* Content Section */
 .content-box {
-  background: linear-gradient(135deg, #ffffff 0%, rgba(30, 58, 138, 0.05) 100%);
+  background: #ffffff;
   min-height: 300px;
   border: 2px solid var(--gold) !important;
   border-radius: 15px;
@@ -141,11 +153,7 @@ body {
 }
 
 .image-placeholder {
-  background: linear-gradient(
-    135deg,
-    var(--royal-blue) 0%,
-    var(--dark-royal-blue) 100%
-  );
+  background: var(--royal-blue);
   min-height: 140px;
   display: flex;
   align-items: center;
@@ -182,7 +190,7 @@ body {
 }
 
 .hotel-card {
-  background: linear-gradient(135deg, #ffffff 0%, rgba(30, 58, 138, 0.05) 100%);
+  background: #ffffff;
   border: 2px solid var(--gold) !important;
   overflow: hidden;
   border-radius: 15px;
@@ -207,11 +215,7 @@ body {
 }
 
 .card-image-placeholder {
-  background: linear-gradient(
-    135deg,
-    var(--royal-blue) 0%,
-    var(--dark-royal-blue) 100%
-  );
+  background: var(--royal-blue);
   min-height: 200px;
   display: flex;
   align-items: center;
@@ -231,11 +235,7 @@ body {
 }
 
 .hotel-card .card-body {
-  background: linear-gradient(
-    135deg,
-    rgba(212, 175, 55, 0.05) 0%,
-    #ffffff 100%
-  );
+  background: #ffffff;
 }
 
 .hotel-card .card-body p {
@@ -247,11 +247,7 @@ body {
 
 /* Footer */
 .site-footer {
-  background: linear-gradient(
-    135deg,
-    var(--dark-royal-blue) 0%,
-    var(--navy) 100%
-  );
+  background: var(--dark-royal-blue);
   margin-top: 5rem;
   box-shadow: 0 -5px 20px rgba(30, 58, 138, 0.5);
 }

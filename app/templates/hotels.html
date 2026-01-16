@@ -1,12 +1,60 @@
 {% extends 'base.html' %} {% block head %}
 <title>Hotels | World Hotels</title>
 <style>
+  /* Hero Section */
+  .page-hero {
+    background: var(--royal-blue);
+    color: white;
+    padding: 120px 0 100px;
+    margin-bottom: 50px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .page-hero h1 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.2;
+  }
+
+  .page-hero .hero-accent {
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .page-hero p {
+    font-size: 1.25rem;
+    opacity: 0.95;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .hero-divider {
+    width: 80px;
+    height: 4px;
+    background: var(--gold);
+    margin: 25px auto;
+    border-radius: 2px;
+  }
+
+  @media (max-width: 768px) {
+    .page-hero h1 {
+      font-size: 2.5rem;
+    }
+    .page-hero p {
+      font-size: 1.1rem;
+    }
+  }
+
   .filter-section {
-    background: linear-gradient(
-      135deg,
-      var(--beige) 0%,
-      var(--light-beige) 100%
-    );
+    background: var(--white-smoke);
     border-radius: 10px;
     padding: 20px;
     margin-bottom: 30px;
@@ -79,13 +127,22 @@
 </style>
 {% endblock %} {% block body %}
 
-<div class="container my-5">
-  <!-- Page Header -->
-  <div class="text-center mb-5">
-    <h1 class="mb-3">Browse Our Hotels</h1>
-    <p class="lead">Discover 17 exceptional hotels across the United Kingdom</p>
+<!-- Hero Section -->
+<div class="page-hero">
+  <div class="container">
+    <div class="hero-content text-center">
+      <h1>Discover <span class="hero-accent">Luxury Accommodations</span></h1>
+      <div class="hero-divider"></div>
+      <p>
+        Experience exceptional hospitality across
+        <span class="hero-accent">17 premier hotels</span> in the most
+        prestigious locations throughout the United Kingdom
+      </p>
+    </div>
   </div>
+</div>
 
+<div class="container my-5">
   <!-- Filter Section -->
   <div class="filter-section">
     <h4 class="mb-4"><i class="bi bi-funnel"></i> Filter Hotels</h4>
@@ -160,6 +217,7 @@
       data-region="{{ hotel.region }}"
       data-peak-price="{{ hotel.peak_season_price }}"
       data-capacity="{{ hotel.total_rooms }}"
+      data-name="{{ hotel.name }}"
     >
       <div class="card hotel-card">
         <img
@@ -221,6 +279,17 @@
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     updateHotelCount();
+
+    // Add event listeners for automatic filtering
+    document
+      .getElementById("cityFilter")
+      .addEventListener("input", applyFilters);
+    document
+      .getElementById("regionFilter")
+      .addEventListener("change", applyFilters);
+    document
+      .getElementById("sortFilter")
+      .addEventListener("change", applyFilters);
   });
 
   function updateHotelCount() {
@@ -233,12 +302,14 @@
   function applyFilters() {
     const cityFilter = document
       .getElementById("cityFilter")
-      .value.toLowerCase();
+      .value.toLowerCase()
+      .trim();
     const regionFilter = document.getElementById("regionFilter").value;
     const sortFilter = document.getElementById("sortFilter").value;
 
     const hotels = Array.from(document.querySelectorAll(".hotel-item"));
 
+    // First, filter the hotels
     hotels.forEach((hotel) => {
       const city = hotel.getAttribute("data-city").toLowerCase();
       const region = hotel.getAttribute("data-region");
@@ -253,16 +324,19 @@
         show = false;
       }
 
-      hotel.classList.toggle("d-none", !show);
+      if (show) {
+        hotel.classList.remove("d-none");
+      } else {
+        hotel.classList.add("d-none");
+      }
     });
 
-    const visibleHotels = hotels.filter((h) => !h.classList.contains("d-none"));
-
-    visibleHotels.sort((a, b) => {
+    // Then, sort all hotels (visible and hidden)
+    hotels.sort((a, b) => {
       if (sortFilter === "name") {
-        return a
-          .getAttribute("data-city")
-          .localeCompare(b.getAttribute("data-city"));
+        const nameA = a.getAttribute("data-name").toLowerCase();
+        const nameB = b.getAttribute("data-name").toLowerCase();
+        return nameA.localeCompare(nameB);
       } else if (sortFilter === "price-low") {
         return (
           parseFloat(a.getAttribute("data-peak-price")) -
@@ -282,8 +356,9 @@
       return 0;
     });
 
+    // Re-append hotels in sorted order
     const grid = document.getElementById("hotelsGrid");
-    visibleHotels.forEach((hotel) => grid.appendChild(hotel));
+    hotels.forEach((hotel) => grid.appendChild(hotel));
 
     updateHotelCount();
   }
@@ -293,9 +368,23 @@
     document.getElementById("regionFilter").value = "";
     document.getElementById("sortFilter").value = "name";
 
-    document.querySelectorAll(".hotel-item").forEach((hotel) => {
+    const hotels = Array.from(document.querySelectorAll(".hotel-item"));
+
+    // Show all hotels
+    hotels.forEach((hotel) => {
       hotel.classList.remove("d-none");
     });
+
+    // Sort by name (default)
+    hotels.sort((a, b) => {
+      const nameA = a.getAttribute("data-name").toLowerCase();
+      const nameB = b.getAttribute("data-name").toLowerCase();
+      return nameA.localeCompare(nameB);
+    });
+
+    // Re-append in default order
+    const grid = document.getElementById("hotelsGrid");
+    hotels.forEach((hotel) => grid.appendChild(hotel));
 
     updateHotelCount();
   }

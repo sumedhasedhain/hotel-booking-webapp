@@ -1,14 +1,78 @@
 {% extends "base.html" %} {% block title %}About Us - World Hotels{% endblock %}
-{% block body %}
+{% block head %}
+<style>
+  /* Hero Section */
+  .page-hero {
+    background: var(--royal-blue);
+    color: white;
+    padding: 120px 0 100px;
+    margin-bottom: 50px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .page-hero h1 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.2;
+  }
+
+  .page-hero .hero-accent {
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .page-hero p {
+    font-size: 1.25rem;
+    opacity: 0.95;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .hero-divider {
+    width: 80px;
+    height: 4px;
+    background: var(--gold);
+    margin: 25px auto;
+    border-radius: 2px;
+  }
+
+  @media (max-width: 768px) {
+    .page-hero h1 {
+      font-size: 2.5rem;
+    }
+    .page-hero p {
+      font-size: 1.1rem;
+    }
+  }
+</style>
+{% endblock %} {% block body %}
+
+<!-- Hero Section -->
+<div class="page-hero">
+  <div class="container">
+    <div class="hero-content text-center">
+      <h1>About <span class="hero-accent">World Hotels</span></h1>
+      <div class="hero-divider"></div>
+      <p>
+        Redefining luxury hospitality across the United Kingdom with a
+        commitment to excellence, comfort, and unforgettable experiences since
+        2025
+      </p>
+    </div>
+  </div>
+</div>
+
 <div class="container mt-5">
   <div class="row">
-    <div class="col-lg-8 mx-auto">
-      <h1 class="mb-4">About World Hotels</h1>
-      <p class="lead">
-        Welcome to World Hotels, your premier destination for luxury and comfort
-        across the United Kingdom.
-      </p>
-
+    <div class="mx-auto">
       <img
         src="/images/about/about-hero.jpg"
         class="img-fluid rounded mb-4"

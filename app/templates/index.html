@@ -1,38 +1,213 @@
 {% extends 'base.html' %} {% block head %}
 <title>Home | World Hotels</title>
+<style>
+  /* Hero Section */
+  .home-hero {
+    background: white;
+    padding: 0;
+    margin: 0;
+  }
+
+  .hero-container {
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+  }
+
+  .hero-content {
+    padding: 80px 60px;
+  }
+
+  .hero-content h1 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--royal-blue);
+    margin-bottom: 25px;
+    line-height: 1.2;
+  }
+
+  .hero-content .hero-accent {
+    color: var(--gold);
+  }
+
+  .hero-content p {
+    font-size: 1.15rem;
+    color: var(--text-light);
+    margin-bottom: 35px;
+    line-height: 1.7;
+  }
+
+  .hero-btn {
+    display: inline-block;
+    padding: 16px 40px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    background: var(--royal-blue);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(30, 58, 138, 0.2);
+  }
+
+  .hero-btn:hover {
+    background: var(--dark-royal-blue);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(30, 58, 138, 0.3);
+  }
+
+  .hero-video {
+    height: 600px;
+    background-size: cover;
+    /* border-left: 3px solid var(--gold); */
+    background-position: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-video::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(30, 58, 138, 0.05);
+  }
+
+  .hero-video video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 991px) {
+    .hero-container {
+      flex-direction: column;
+      min-height: auto;
+    }
+
+    .hero-content {
+      padding: 60px 30px;
+    }
+
+    .hero-content h1 {
+      font-size: 2.5rem;
+    }
+
+    .hero-image {
+      height: 400px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .hero-content h1 {
+      font-size: 2rem;
+    }
+
+    .hero-content p {
+      font-size: 1rem;
+    }
+  }
+
+  .video-container {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(30, 58, 138, 0.2);
+    border: 3px solid var(--gold);
+  }
+
+  .video-container video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>
 {% endblock %} {% block body %}
 
-<section class="hero-video-section mb-20 mt-0">
-  <div class="hero-video-placeholder">
-    <video
-      autoplay
-      muted
-      loop
-      src="/images/bannerVideo.mp4"
-      class="img-fluid w-100"
-      alt="Luxury World Hotels"
-    />
+<!-- Hero Section -->
+<section class="home-hero">
+  <div class="container-fluid p-0">
+    <div class="row g-0 hero-container">
+      <div class="col-lg-6">
+        <div class="hero-content">
+          <h1>
+            World Hotels <br />
+            <span class="hero-accent">Experience</span>
+          </h1>
+          <p>
+            Discover our collection of 17 premier hotels across the United
+            Kingdom. From bustling city centers to serene coastal retreats, find
+            your perfect stay with exceptional service and world-class
+            amenities.
+          </p>
+          <a href="{{ url_for('hotels') }}" class="hero-btn">
+            <i class="bi bi-calendar-check me-2"></i>Book Your Stay
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-video">
+          <video
+            autoplay
+            muted
+            loop
+            playsinline
+            src="/images/bannerVideo.mp4"
+            alt="Luxury World Hotels"
+          ></video>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="content-section my-20 container">
-  <div class="row align-items-center">
-    <div class="col-lg-6">
-      <div class="">
-        <h2 class="mb-3 fw-semibold">Welcome to World Hotels</h2>
-        <p>
-          World Hotels is your gateway to discovering the finest hotels across
-          the globe. From luxury resorts to boutique stays, we bring you
-          hand-picked accommodations designed to offer comfort, elegance, and
-          unforgettable experiences.
-        </p>
-        <p>
-          Whether you are planning a relaxing vacation, a business trip, or an
-          adventurous getaway, our platform helps you explore destinations,
-          compare hotels, and find the perfect stay tailored to your needs.
-        </p>
+<!-- Welcome Section with Video -->
+<section class="welcome-section py-5">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="welcome-content">
+          <h2 class="fw-semibold pb-2">Discover Excellence in Hospitality</h2>
+          <p>
+            Welcome to World Hotels, where luxury meets comfort across the
+            United Kingdom. Our carefully curated collection of 17 exceptional
+            hotels offers you the perfect blend of elegance, modern amenities,
+            and personalized service.
+          </p>
+          <p>
+            From the vibrant streets of London to the historic charm of
+            Edinburgh, from the cultural richness of Manchester to the coastal
+            beauty of Brighton, each of our properties has been selected to
+            provide you with an unforgettable experience. Experience world-class
+            service, stunning locations, and the finest amenities that British
+            hospitality has to offer.
+          </p>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="video-container">
+          <video
+            autoplay
+            muted
+            loop
+            playsinline
+            src="/images/bannerVideo-2.mp4"
+            alt="Luxury World Hotels"
+          ></video>
+        </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- Explore Hotels Section -->
+<section class="content-section pb-5 container">
+  <div class="row align-items-center">
     <div class="col-lg-6">
       <div class="row g-3">
         <div class="col-6">
@@ -73,10 +248,27 @@
         </div>
       </div>
     </div>
+    <div class="col-lg-6">
+      <div class="">
+        <h2 class="pb-2 fw-semibold">
+          Explore Hotels Across the United Kingdom
+        </h2>
+        <p>
+          Discover a wide selection of hotels and rooms in cities around the
+          globe. From modern city stays to elegant luxury hotels, we help you
+          find accommodations that match your style, comfort, and budget.
+        </p>
+        <p>
+          Whether you're traveling for business, leisure, or a weekend escape,
+          explore hotels in various cities, compare rooms, and choose the
+          perfect place to stay for your journey.
+        </p>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="hotel-featured-section my-20 container">
+<section class="hotel-featured-section container">
   <div class="text-center">
     <h3 class="fw-semibold">Featured Cities of the United Kingdom</h3>
     <p class="text-muted">
@@ -86,7 +278,7 @@
   </div>
 </section>
 
-<section class="hotel-cards-section my-20 container">
+<section class="hotel-cards-section pb-5 container">
   <div class="row g-4">
     {% for hotel in hotels %}
     <div class="col-md-4">
