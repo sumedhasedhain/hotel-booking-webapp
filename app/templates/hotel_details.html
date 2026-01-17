@@ -63,7 +63,7 @@ endblock %} {% block body %}
               <div class="col-md-4 text-end">
                 <button
                   type="button"
-                  class="btn btn-primary"
+                  class="btn btn-primary book-now-btn"
                   data-bs-toggle="modal"
                   data-bs-target="#bookingModal"
                   data-room-type-id="{{ room_type.id }}"
@@ -242,6 +242,20 @@ endblock %} {% block body %}
 </div>
 
 <script>
+  // Check if user is logged in before showing booking modal
+  const isLoggedIn = {{ 'true' if session.loggedin else 'false' }};
+
+  document.querySelectorAll('.book-now-btn').forEach(button => {
+    button.addEventListener('click', function(event) {
+      if (!isLoggedIn) {
+        event.preventDefault();
+        event.stopPropagation();
+        alert('Please login to book');
+        window.location.href = "{{ url_for('login') }}";
+      }
+    });
+  });
+
   // Populate modal with room type details
   document
     .getElementById("bookingModal")

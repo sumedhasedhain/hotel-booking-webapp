@@ -43,7 +43,7 @@ def admin_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
-# Default route
+# Homepage with featured hotels
 @app.route('/')
 def index():
     db = get_db_connection()
@@ -56,15 +56,17 @@ def index():
         db.close()
     return render_template("index.html", hotels=hotels)
 
+# About page
 @app.route('/about')
 def about():
     return render_template("about.html")
 
+# Contact page
 @app.route('/contact')
 def contact():
     return render_template("contact.html")
 
-# Login page
+# User login
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     msg = ''
@@ -100,7 +102,7 @@ def login():
     
     return render_template("login.html", msg=msg)
 
-# Register page
+# User registration
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     msg = ''
@@ -137,7 +139,7 @@ def register():
     
     return render_template("register.html", msg=msg)
 
-# Dashboard (after login)
+# User dashboard with bookings
 @app.route('/dashboard')
 def dashboard():
     if 'loggedin' in session:
@@ -150,7 +152,6 @@ def dashboard():
             cursor.execute("SELECT username, email, role, created_at FROM users WHERE id = %s", (session['id'],))
             user = cursor.fetchone()
             
-            # Get user's bookings
             cursor.execute("""
                 SELECT b.*, h.name as hotel_name, h.city
                 FROM bookings b
@@ -166,13 +167,13 @@ def dashboard():
         return render_template('dashboard.html', username=session['username'], bookings=[])
     return redirect(url_for('login'))
 
-# Logout
+# User logout
 @app.route('/logout')
 def logout():
     session.clear()
     return redirect(url_for('login'))
 
-# Edit Profile
+# Edit user profile
 @app.route('/edit-profile', methods=['GET', 'POST'])
 def edit_profile():
     if 'loggedin' not in session:
@@ -189,7 +190,6 @@ def edit_profile():
         if db:
             cursor = db.cursor(dictionary=True)
             
-            # Get current user data
             cursor.execute("SELECT * FROM users WHERE id = %s", (session['id'],))
             user = cursor.fetchone()
             
@@ -199,7 +199,6 @@ def edit_profile():
                 db.close()
                 return render_template('dashboard.html', msg=msg)
             
-            # Check if username or email is being changed and already exists for another user
             if username != user['username'] or email != user['email']:
                 cursor.execute(
                     "SELECT * FROM users WHERE (username = %s OR email = %s) AND id != %s",
@@ -212,7 +211,6 @@ def edit_profile():
                     db.close()
                     return render_template('dashboard.html', msg=msg, username=session['username'])
             
-            # If new password is provided, verify current password
             if new_password:
                 if not current_password:
                     msg = 'Please provide current password to change password!'
@@ -226,14 +224,12 @@ def edit_profile():
                     db.close()
                     return render_template('dashboard.html', msg=msg, username=session['username'])
                 
-                # Update with new password
                 hashed_password = generate_password_hash(new_password, method='pbkdf2:sha256')
                 cursor.execute(
                     "UPDATE users SET username = %s, email = %s, password = %s WHERE id = %s",
                     (username, email, hashed_password, session['id'])
                 )
             else:
-                # Update without changing password
                 cursor.execute(
                     "UPDATE users SET username = %s, email = %s WHERE id = %s",
                     (username, email, session['id'])
@@ -241,7 +237,6 @@ def edit_profile():
             
             db.commit()
             
-            # Update session with new username
             session['username'] = username
             
             msg = 'Profile updated successfully!'
@@ -252,12 +247,11 @@ def edit_profile():
         else:
             msg = 'Database connection failed!'
     
-    # Redirect based on user role
     if session.get('role') == 'admin':
         return redirect(url_for('admin_dashboard'))
     return redirect(url_for('dashboard'))
 
-# Delete Account
+# Delete user account
 @app.route('/delete-account', methods=['POST'])
 def delete_account():
     if 'loggedin' not in session:
@@ -267,14 +261,12 @@ def delete_account():
     if db:
         cursor = db.cursor()
         
-        # Delete user account
         cursor.execute("DELETE FROM users WHERE id = %s", (session['id'],))
         db.commit()
         
         cursor.close()
         db.close()
         
-        # Clear session and redirect to home
         session.clear()
         flash('Account deleted successfully!', 'success')
         return redirect(url_for('index'))
@@ -282,26 +274,24 @@ def delete_account():
         flash('Database connection failed!', 'error')
         return redirect(url_for('dashboard'))
 
-# Privacy Policy page
+# Privacy policy page
 @app.route('/privacy-policy')
 def privacy_policy():
     return render_template("privacy_policy.html")
 
-# Hotels listing page with search
+# Hotels listing with search filters
 @app.route('/hotels')
 def hotels():
     db = get_db_connection()
     if db:
         cursor = db.cursor(dictionary=True)
         
-        # Get search parameters
         city = request.args.get('city', '')
         check_in = request.args.get('check_in', '')
         check_out = request.args.get('check_out', '')
         room_type = request.args.get('room_type', '')
         guests = request.args.get('guests', 1, type=int)
         
-        # Base query
         query = "SELECT * FROM hotels WHERE 1=1"
         params = []
         
@@ -312,7 +302,6 @@ def hotels():
         cursor.execute(query, params)
         hotels_list = cursor.fetchall()
         
-        # Get all unique cities for filter
         cursor.execute("SELECT DISTINCT city FROM hotels ORDER BY city")
         cities = [row['city'] for row in cursor.fetchall()]
         
@@ -331,15 +320,13 @@ def hotels():
                              })
     return render_template("hotels.html", hotels=[], cities=[])
 
-
-# Hotel details with availability check
+# Hotel details page
 @app.route('/hotel/<int:hotel_id>')
 def hotel_details(hotel_id):
     db = get_db_connection()
     if db:
         cursor = db.cursor(dictionary=True)
         
-        # Get hotel details
         cursor.execute("SELECT * FROM hotels WHERE id = %s", (hotel_id,))
         hotel = cursor.fetchone()
         
@@ -349,14 +336,12 @@ def hotel_details(hotel_id):
             flash('Hotel not found!', 'error')
             return redirect(url_for('hotels'))
         
-        # Get room types - all available
         cursor.execute("SELECT * FROM room_types")
         room_types = cursor.fetchall()
         
         cursor.close()
         db.close()
         
-        # Calculate min and max booking dates
         today = datetime.now().date()
         min_date = (today + timedelta(days=1)).isoformat()
         max_date = (today + timedelta(days=90)).isoformat()
@@ -368,13 +353,10 @@ def hotel_details(hotel_id):
     flash('Database connection failed!', 'error')
     return redirect(url_for('hotels'))
 
-# Helper function to check if date is peak season
 def is_peak_season(check_in_date):
     month = check_in_date.month
-    # Peak: April-August (4-8) and November-December (11-12)
     return month in [4, 5, 6, 7, 8, 11, 12]
 
-# Helper function to calculate advance booking discount
 def calculate_advance_discount(check_in_date):
     today = datetime.now().date()
     days_advance = (check_in_date - today).days
@@ -388,11 +370,10 @@ def calculate_advance_discount(check_in_date):
     else:
         return 0
 
-# Helper function to generate booking reference
 def generate_booking_reference():
     return 'WH' + ''.join(random.choices(string.ascii_uppercase + string.digits, k=8))
 
-# Create booking
+# Create hotel booking
 @app.route('/book/<int:hotel_id>', methods=['GET', 'POST'])
 def book_hotel(hotel_id):
     if 'loggedin' not in session:
@@ -417,12 +398,10 @@ def book_hotel(hotel_id):
                 return redirect(url_for('hotel_details', hotel_id=hotel_id))
             
             number_of_nights = (check_out - check_in).days
-            
             if number_of_nights > 30:
                 flash('Maximum stay is 30 days. Please make separate bookings!', 'error')
                 return redirect(url_for('hotel_details', hotel_id=hotel_id))
             
-            # Check if booking is within 3 months advance
             days_advance = (check_in - today).days
             if days_advance > 90:
                 flash('Bookings can only be made up to 3 months in advance!', 'error')
@@ -432,22 +411,18 @@ def book_hotel(hotel_id):
             if db:
                 cursor = db.cursor(dictionary=True)
                 
-                # Get hotel details
                 cursor.execute("SELECT * FROM hotels WHERE id = %s", (hotel_id,))
                 hotel = cursor.fetchone()
                 
-                # Get room type details
                 cursor.execute("SELECT * FROM room_types WHERE id = %s", (room_type_id,))
                 room_type = cursor.fetchone()
                 
-                # Check guest count vs room capacity
                 if number_of_guests > room_type['max_guests']:
                     flash(f"{room_type['type_name']} room can accommodate maximum {room_type['max_guests']} guests!", 'error')
                     cursor.close()
                     db.close()
                     return redirect(url_for('hotel_details', hotel_id=hotel_id))
                 
-                # Check total hotel availability (Simplified Model: Global Capacity)
                 cursor.execute("""
                     SELECT COUNT(*) as booked_count
                     FROM bookings
@@ -465,30 +440,17 @@ def book_hotel(hotel_id):
                     db.close()
                     return redirect(url_for('hotel_details', hotel_id=hotel_id))
                 
-                # Calculate pricing
-                # Base price per night (peak or off-peak)
                 base_price = float(hotel['peak_season_price'] if is_peak_season(check_in) else hotel['off_season_price'])
-                
-                # Room type multiplier
                 room_price_per_night = base_price * float(room_type['price_multiplier'])
-                
-                # Extra guest charge (10% for 2nd guest in Double room)
                 extra_guest_charge = 0
                 if room_type['type_name'] == 'Double' and number_of_guests == 2:
                     extra_guest_charge = base_price * 0.10 * number_of_nights
                 
-                # Total price for all nights
                 total_room_price = (room_price_per_night * number_of_nights) + extra_guest_charge
-                
-                # Advance booking discount
                 discount_percent = calculate_advance_discount(check_in)
                 discount_amount = total_room_price * (discount_percent / 100)
                 final_price = total_room_price - discount_amount
-                
-                # Generate booking reference
                 booking_reference = generate_booking_reference()
-                
-                # Create booking
                 cursor.execute("""
                     INSERT INTO bookings 
                     (booking_reference, user_id, hotel_id, check_in_date, check_out_date, 
@@ -498,8 +460,6 @@ def book_hotel(hotel_id):
                        number_of_nights, final_price))
                 
                 booking_id = cursor.lastrowid
-                
-                # Create booking room entry
                 cursor.execute("""
                     INSERT INTO booking_rooms 
                     (booking_id, room_type_id, room_price)
@@ -514,16 +474,15 @@ def book_hotel(hotel_id):
                 return redirect(url_for('booking_receipt', booking_id=booking_id))
                 
         except Exception as e:
-            print(f"Booking error: {str(e)}")  # Debug logging
+            print(f"Booking error: {str(e)}")
             import traceback
-            traceback.print_exc()  # Print full traceback
+            traceback.print_exc()
             flash(f'Error creating booking: {str(e)}', 'error')
             return redirect(url_for('hotel_details', hotel_id=hotel_id))
     
-    # GET request - show booking form
     return redirect(url_for('hotel_details', hotel_id=hotel_id))
 
-# Booking receipt
+# View booking receipt
 @app.route('/booking-receipt/<int:booking_id>')
 def booking_receipt(booking_id):
     if 'loggedin' not in session:
@@ -551,7 +510,6 @@ def booking_receipt(booking_id):
             db.close()
             return redirect(url_for('dashboard') + '#bookings')
         
-        # Get room details
         cursor.execute("""
             SELECT br.*, rt.type_name as room_type
             FROM booking_rooms br
@@ -569,7 +527,7 @@ def booking_receipt(booking_id):
     flash('Database connection failed!', 'error')
     return redirect(url_for('dashboard') + '#bookings')
 
-# Cancel booking
+# Cancel a booking
 @app.route('/cancel-booking/<int:booking_id>', methods=['POST'])
 def cancel_booking(booking_id):
     if 'loggedin' not in session:
@@ -580,7 +538,6 @@ def cancel_booking(booking_id):
     if db:
         cursor = db.cursor(dictionary=True)
         
-        # Get booking details
         cursor.execute("""
             SELECT * FROM bookings 
             WHERE id = %s AND user_id = %s AND booking_status = 'confirmed'
@@ -594,7 +551,6 @@ def cancel_booking(booking_id):
             db.close()
             return redirect(url_for('dashboard') + '#bookings')
         
-        # Update booking status
         cursor.execute("""
             UPDATE bookings 
             SET booking_status = 'cancelled'
@@ -612,8 +568,7 @@ def cancel_booking(booking_id):
     flash('Database connection failed!', 'error')
     return redirect(url_for('dashboard') + '#bookings')
 
-# -------------------- ADMIN ROUTES --------------------
-
+# Admin dashboard
 @app.route('/admin')
 @admin_required
 def admin_dashboard():
@@ -621,7 +576,6 @@ def admin_dashboard():
     stats = {}
     if db:
         cursor = db.cursor(dictionary=True)
-        # Stats
         cursor.execute("SELECT COUNT(*) as count FROM hotels")
         stats['hotels'] = cursor.fetchone()['count']
         
@@ -635,7 +589,6 @@ def admin_dashboard():
         res = cursor.fetchone()
         stats['revenue'] = res['revenue'] if res and res['revenue'] else 0
         
-        # Recent bookings
         cursor.execute("""
             SELECT b.*, u.username, h.name as hotel_name 
             FROM bookings b 
@@ -645,7 +598,6 @@ def admin_dashboard():
         """)
         recent_bookings = cursor.fetchall()
         
-        # Get admin user details
         cursor.execute("SELECT * FROM users WHERE id = %s", (session['id'],))
         user = cursor.fetchone()
         
@@ -654,6 +606,7 @@ def admin_dashboard():
         return render_template('admin/dashboard.html', stats=stats, recent_bookings=recent_bookings, user=user, active_page='dashboard')
     return "Database error"
 
+# Admin hotels management
 @app.route('/admin/hotels')
 @admin_required
 def admin_hotels():
@@ -667,6 +620,7 @@ def admin_hotels():
         return render_template('admin/hotels.html', hotels=hotels, active_page='hotels')
     return "Database error"
 
+# Admin add new hotel
 @app.route('/admin/hotels/add', methods=['GET', 'POST'])
 @admin_required
 def admin_add_hotel():
@@ -682,7 +636,6 @@ def admin_add_hotel():
         db = get_db_connection()
         if db:
             cursor = db.cursor()
-            # Insert hotel
             cursor.execute("""
                 INSERT INTO hotels (name, city, region, total_rooms, peak_season_price, off_season_price, description)
                 VALUES (%s, %s, %s, %s, %s, %s, %s)
@@ -696,6 +649,7 @@ def admin_add_hotel():
             
     return render_template('admin/add_hotel.html', active_page='hotels')
 
+# Admin edit hotel
 @app.route('/admin/hotels/edit/<int:id>', methods=['GET', 'POST'])
 @admin_required
 def admin_edit_hotel(id):
@@ -731,6 +685,7 @@ def admin_edit_hotel(id):
         return render_template('admin/edit_hotel.html', hotel=hotel, active_page='hotels')
     return "Database error"
 
+# Admin delete hotel
 @app.route('/admin/hotels/delete/<int:id>')
 @admin_required
 def admin_delete_hotel(id):
@@ -744,6 +699,7 @@ def admin_delete_hotel(id):
         flash('Hotel deleted successfully', 'success')
     return redirect(url_for('admin_hotels'))
 
+# Admin bookings management
 @app.route('/admin/bookings')
 @admin_required
 def admin_bookings():
@@ -764,6 +720,7 @@ def admin_bookings():
         
     return "Database error"
 
+# Admin cancel booking
 @app.route('/admin/bookings/cancel/<int:id>')
 @admin_required
 def admin_cancel_booking(id):
@@ -777,6 +734,7 @@ def admin_cancel_booking(id):
         flash('Booking cancelled by Admin', 'warning')
     return redirect(url_for('admin_bookings'))
 
+# Admin users management
 @app.route('/admin/users')
 @admin_required
 def admin_users():
@@ -790,6 +748,7 @@ def admin_users():
         return render_template('admin/users.html', users=users, active_page='users')
     return "Database error"
 
+# Admin edit user
 @app.route('/admin/users/edit/<int:id>', methods=['GET', 'POST'])
 @admin_required
 def admin_edit_user(id):
@@ -804,7 +763,6 @@ def admin_edit_user(id):
         if db:
             cursor = db.cursor()
             
-            # Check unique constraints (username/email) excluding current user
             cursor.execute("SELECT id FROM users WHERE (username = %s OR email = %s) AND id != %s", (username, email, id))
             existing = cursor.fetchone()
             
@@ -832,7 +790,6 @@ def admin_edit_user(id):
                 return redirect(url_for('admin_users'))
             
             cursor.close()
-            # If error, fetch user again to show form
     
     if db:
         cursor = db.cursor(dictionary=True)
@@ -845,6 +802,7 @@ def admin_edit_user(id):
             
     return redirect(url_for('admin_users'))
 
+# Admin delete user
 @app.route('/admin/users/delete/<int:id>')
 @admin_required
 def admin_delete_user(id):
