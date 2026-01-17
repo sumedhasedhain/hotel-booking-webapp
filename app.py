@@ -13,8 +13,8 @@ app.secret_key = 'secret123'
 db_config = {
     'host': 'localhost',
     'user': 'root',
-    'password': 'e5ZY)A]4[Dq1!nQ6',  
-    'database': 'webDevFinalProject',
+    'password': 'sedhainsumedha',  
+    'database': 'british_db',
     'port': 3306  
 }
 
