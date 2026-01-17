@@ -1,33 +1,68 @@
+use british_db;
+
 DROP TABLE IF EXISTS booking_rooms;
 DROP TABLE IF EXISTS bookings;
-DROP TABLE IF EXISTS hotel_room_inventory; 
-DROP TABLE IF EXISTS rooms;
 DROP TABLE IF EXISTS room_types;
 DROP TABLE IF EXISTS hotels;
 DROP TABLE IF EXISTS users;
 
 SHOW TABLES;
 
-CREATE TABLE users(
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    username VARCHAR(50) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    role VARCHAR(10) DEFAULT 'user',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+update users set role='admin' where id=1;
+
+CREATE TABLE users (
+  id int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  username varchar(50) NOT NULL UNIQUE,
+  password varchar(255) NOT NULL,
+  email varchar(100) NOT NULL UNIQUE,
+  role varchar(10) DEFAULT 'user',
+  created_at timestamp NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE hotels(
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(100) NOT NULL,
-    city VARCHAR(50) NOT NULL,
-    region VARCHAR(50) NOT NULL,
-    total_rooms INT NOT NULL, 
-    peak_season_price DECIMAL(10, 2) NOT NULL,
-    off_season_price DECIMAL(10, 2) NOT NULL,
-    description TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE hotels (
+  id int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name varchar(100) NOT NULL,
+  city varchar(50) NOT NULL,
+  region varchar(50) NOT NULL,
+  total_rooms int NOT NULL,
+  peak_season_price decimal(10,2) NOT NULL,
+  off_season_price decimal(10,2) NOT NULL,
+  description text,
+  created_at timestamp NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE bookings (
+  id int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  booking_reference varchar(20) NOT NULL UNIQUE,
+  user_id int NOT NULL,
+  hotel_id int NOT NULL,
+  check_in_date date NOT NULL,
+  check_out_date date NOT NULL,
+  number_of_nights int NOT NULL,
+  total_price decimal(10,2) NOT NULL,
+  booking_status varchar(20) DEFAULT 'confirmed',
+  booking_date timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (hotel_id) REFERENCES hotels(id) ON DELETE CASCADE
+);
+
+CREATE TABLE room_types (
+  id int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  type_name varchar(20) NOT NULL UNIQUE,
+  max_guests int NOT NULL,
+  price_multiplier decimal(3,2) NOT NULL,
+  description text
+);
+
+CREATE TABLE booking_rooms (
+  id int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  booking_id int NOT NULL,
+  room_type_id int NOT NULL,
+  room_price decimal(10,2) NOT NULL,
+  FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
+  FOREIGN KEY (room_type_id) REFERENCES room_types(id)
+);
+
 
 INSERT INTO hotels (name, city, region, total_rooms, peak_season_price, off_season_price, description) VALUES
 ('World Hotels Aberdeen', 'Aberdeen', 'Scotland', 90, 140.00, 70.00, 'Premium hotel in Aberdeen'),
@@ -48,39 +83,7 @@ INSERT INTO hotels (name, city, region, total_rooms, peak_season_price, off_seas
 ('World Hotels Bournemouth', 'Bournemouth', 'England', 90, 130.00, 70.00, 'Beach resort in Bournemouth'),
 ('World Hotels Kent', 'Kent', 'England', 100, 140.00, 80.00, 'Charming hotel in Kent');
 
-CREATE TABLE room_types(
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    type_name VARCHAR(20) NOT NULL UNIQUE,
-    max_guests INT NOT NULL,
-    price_multiplier DECIMAL(3, 2) NOT NULL, 
-    description TEXT
-);
-
 INSERT INTO room_types (type_name, max_guests, price_multiplier, description) VALUES
 ('Standard', 1, 1.00, 'Standard room'),
 ('Double', 2, 1.20, 'Double room (20% extra)'),
 ('Family', 4, 1.50, 'Family room (50% extra)');
-
-CREATE TABLE bookings(
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    booking_reference VARCHAR(20) NOT NULL UNIQUE,
-    user_id INT NOT NULL,
-    hotel_id INT NOT NULL,
-    check_in_date DATE NOT NULL,
-    check_out_date DATE NOT NULL,
-    number_of_nights INT NOT NULL,
-    total_price DECIMAL(10, 2) NOT NULL,
-    booking_status VARCHAR(20) DEFAULT 'confirmed',
-    booking_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (hotel_id) REFERENCES hotels(id) ON DELETE CASCADE
-);
-
-CREATE TABLE booking_rooms(
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    booking_id INT NOT NULL,
-    room_type_id INT NOT NULL,
-    room_price DECIMAL(10, 2) NOT NULL, -- Price at time of booking
-    FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
-    FOREIGN KEY (room_type_id) REFERENCES room_types(id)
-);

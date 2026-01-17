@@ -121,7 +121,7 @@ def register():
             elif not username or not password or not email:
                 msg = 'Please fill out all fields!'
             else:
-                hashed_password = generate_password_hash(password)
+                hashed_password = generate_password_hash(password, method='pbkdf2:sha256')
                 
                 cursor.execute(
                     "INSERT INTO users (username, password, email) VALUES (%s, %s, %s)",
@@ -227,7 +227,7 @@ def edit_profile():
                     return render_template('dashboard.html', msg=msg, username=session['username'])
                 
                 # Update with new password
-                hashed_password = generate_password_hash(new_password)
+                hashed_password = generate_password_hash(new_password, method='pbkdf2:sha256')
                 cursor.execute(
                     "UPDATE users SET username = %s, email = %s, password = %s WHERE id = %s",
                     (username, email, hashed_password, session['id'])
@@ -812,7 +812,7 @@ def admin_edit_user(id):
                 flash('Username or Email already exists for another user!', 'error')
             else:
                 if password:
-                    hashed_password = generate_password_hash(password)
+                    hashed_password = generate_password_hash(password, method='pbkdf2:sha256')
                     cursor.execute("""
                         UPDATE users 
                         SET username=%s, email=%s, role=%s, password=%s 
