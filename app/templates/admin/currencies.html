@@ -1,0 +1,161 @@
+{% extends "admin/base_admin.html" %} {% block title %}Manage Currencies -
+Admin{% endblock %} {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2><i class="bi bi-currency-exchange"></i> Currency Management</h2>
+  <button
+    class="btn btn-primary"
+    data-bs-toggle="modal"
+    data-bs-target="#addCurrencyModal"
+  >
+    <i class="bi bi-plus-circle"></i> Add Currency
+  </button>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Symbol</th>
+            <th>Status</th>
+            <th>Created At</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for currency in currencies %}
+          <tr>
+            <td><strong>{{ currency.currency_code }}</strong></td>
+            <td>{{ currency.currency_name }}</td>
+            <td><span class="h5">{{ currency.symbol }}</span></td>
+            <td>
+              {% if currency.is_active %}
+              <span class="badge bg-success">Active</span>
+              {% else %}
+              <span class="badge bg-secondary">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              {{ currency.created_at.strftime('%d %b %Y') if currency.created_at
+              else 'N/A' }}
+            </td>
+            <td>
+              <button
+                class="btn btn-sm btn-outline-primary"
+                onclick="editCurrency('{{ currency.currency_code }}', '{{ currency.currency_name }}', '{{ currency.symbol }}', {{ 'true' if currency.is_active else 'false' }})"
+                data-bs-toggle="modal"
+                data-bs-target="#addCurrencyModal"
+              >
+                <i class="bi bi-pencil"></i> Edit
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Currency Modal -->
+<div class="modal fade" id="addCurrencyModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="currencyModalLabel">Add Currency</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <form action="{{ url_for('admin_save_currency') }}" method="POST">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="currency_code" class="form-label"
+              >Currency Code (3 letters)</label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="currency_code"
+              name="currency_code"
+              maxlength="3"
+              pattern="[A-Z]{3}"
+              required
+            />
+            <small class="text-muted">e.g., USD, EUR, GBP</small>
+          </div>
+          <div class="mb-3">
+            <label for="currency_name" class="form-label">Currency Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="currency_name"
+              name="currency_name"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label for="symbol" class="form-label">Symbol</label>
+            <input
+              type="text"
+              class="form-control"
+              id="symbol"
+              name="symbol"
+              required
+            />
+          </div>
+          <div class="mb-3 form-check">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              id="is_active"
+              name="is_active"
+              checked
+            />
+            <label class="form-check-label" for="is_active">Active</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary">Save Currency</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function editCurrency(code, name, symbol, isActive) {
+    document.getElementById("currencyModalLabel").textContent = "Edit Currency";
+    document.getElementById("currency_code").value = code;
+    document.getElementById("currency_code").readOnly = true;
+    document.getElementById("currency_name").value = name;
+    document.getElementById("symbol").value = symbol;
+    document.getElementById("is_active").checked = isActive;
+  }
+
+  // Reset modal when closed
+  document
+    .getElementById("addCurrencyModal")
+    .addEventListener("hidden.bs.modal", function () {
+      document.getElementById("currencyModalLabel").textContent =
+        "Add Currency";
+      document.getElementById("currency_code").value = "";
+      document.getElementById("currency_code").readOnly = false;
+      document.getElementById("currency_name").value = "";
+      document.getElementById("symbol").value = "";
+      document.getElementById("is_active").checked = true;
+    });
+</script>
+{% endblock %}

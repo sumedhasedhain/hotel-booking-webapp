@@ -61,7 +61,9 @@
   }
 
   .hotel-card {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition:
+      transform 0.3s ease,
+      box-shadow 0.3s ease;
     background: white;
     height: 100%;
     display: flex;
@@ -148,8 +150,30 @@
     <h4 class="mb-4"><i class="bi bi-funnel"></i> Filter Hotels</h4>
     <form id="filterForm">
       <div class="row g-3">
+        <!-- Currency Selector -->
+        <div class="col-md-3">
+          <label for="currencySelector" class="form-label fw-semibold">
+            <i class="bi bi-currency-exchange"></i> Currency
+          </label>
+          <select
+            class="form-select"
+            id="currencySelector"
+            onchange="changeCurrency()"
+          >
+            {% for curr in currencies %}
+            <option
+              value="{{ curr.currency_code }}"
+              {% if currency == curr.currency_code %}selected{% endif %}
+            >
+              {{ curr.symbol }} {{ curr.currency_code }} - {{ curr.currency_name
+              }}
+            </option>
+            {% endfor %} 
+          </select>
+        </div>
+
         <!-- Search by City -->
-        <div class="col-md-4">
+        <div class="col-md-3">
           <label for="cityFilter" class="form-label fw-semibold"
             >Search by City</label
           >
@@ -162,7 +186,7 @@
         </div>
 
         <!-- Filter by Region -->
-        <div class="col-md-4">
+        <div class="col-md-3">
           <label for="regionFilter" class="form-label fw-semibold"
             >Region</label
           >
@@ -176,7 +200,7 @@
         </div>
 
         <!-- Sort by -->
-        <div class="col-md-4">
+        <div class="col-md-3">
           <label for="sortFilter" class="form-label fw-semibold">Sort By</label>
           <select class="form-select" id="sortFilter">
             <option value="name">Hotel Name (A-Z)</option>
@@ -224,7 +248,7 @@
           src="/images/homepage/{{ hotel.city|lower }}Hotel.jpg"
           class="img-fluid"
           alt="Hotel in {{ hotel.city }}"
-          onerror="this.src='/images/homepage/slide1.jpg'"
+          onerror="this.src = '/images/homepage/slide1.jpg'"
         />
         <div class="card-body">
           <h5 class="card-title">{{ hotel.name }}</h5>
@@ -238,13 +262,15 @@
             <div class="d-flex justify-content-between align-items-center mb-2">
               <span class="text-muted small">Peak Season:</span>
               <span class="price-badge"
-                >£{{ "%.2f"|format(hotel.peak_season_price) }}/night</span
+                >{{ currency_info.symbol if currency_info else '£' }}{{
+                "%.2f"|format(hotel.peak_season_price) }}/night</span
               >
             </div>
             <div class="d-flex justify-content-between align-items-center mb-2">
               <span class="text-muted small">Off-Peak:</span>
               <span class="badge bg-secondary"
-                >£{{ "%.2f"|format(hotel.off_season_price) }}/night</span
+                >{{ currency_info.symbol if currency_info else '£' }}{{
+                "%.2f"|format(hotel.off_season_price) }}/night</span
               >
             </div>
             <div class="mt-2">
@@ -294,7 +320,7 @@
 
   function updateHotelCount() {
     const visibleHotels = document.querySelectorAll(
-      ".hotel-item:not(.d-none)"
+      ".hotel-item:not(.d-none)",
     ).length;
     document.getElementById("hotelCount").textContent = visibleHotels;
   }
@@ -387,6 +413,13 @@
     hotels.forEach((hotel) => grid.appendChild(hotel));
 
     updateHotelCount();
+  }
+
+  function changeCurrency() {
+    const currency = document.getElementById("currencySelector").value;
+    const url = new URL(window.location);
+    url.searchParams.set("currency", currency);
+    window.location.href = url.toString();
   }
 </script>
 {% endblock %}

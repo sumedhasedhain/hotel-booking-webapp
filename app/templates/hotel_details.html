@@ -1,6 +1,28 @@
 {% extends "base.html" %} {% block title %}{{ hotel.name }} - World Hotels{%
 endblock %} {% block body %}
 <div class="container mt-5">
+  <!-- Currency Selector -->
+  <div class="row mb-3">
+    <div class="col-md-12">
+      <div class="float-end">
+        <label for="currencySelector" class="form-label me-2">
+          <i class="bi bi-currency-exchange"></i> Currency:
+        </label>
+        <select
+          class="form-select d-inline-block w-auto"
+          id="currencySelector"
+          onchange="changeCurrency()"
+        >
+          {% for curr in currencies %}
+          <option value="{{ curr.currency_code }}" {% if currency == curr.currency_code %}selected{% endif %}>
+            {{ curr.symbol }} {{ curr.currency_code }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
   <div class="row">
     <div class="col-md-8">
       <h1>{{ hotel.name }}</h1>
@@ -13,12 +35,18 @@ endblock %} {% block body %}
           <h4>About This Hotel</h4>
           <p>{{ hotel.description }}</p>
 
-          <h5 class="mt-4">Pricing</h5>
+          <h5 class="mt-4">
+            Pricing {% if currency and currency != 'GBP' %}<span
+              class="badge bg-info"
+              >{{ currency }}</span
+            >{% endif %}
+          </h5>
           <div class="row">
             <div class="col-md-6">
               <strong>Peak Season Rate:</strong><br />
               <span class="text-success h5"
-                >£{{ "%.2f"|format(hotel.peak_season_price) }}</span
+                >{{ currency_info.symbol if currency_info else '£' }}{{
+                "%.2f"|format(hotel.peak_season_price) }}</span
               >
               per night<br />
               <small class="text-muted"
@@ -28,7 +56,8 @@ endblock %} {% block body %}
             <div class="col-md-6">
               <strong>Off-Peak Season Rate:</strong><br />
               <span class="text-primary h5"
-                >£{{ "%.2f"|format(hotel.off_season_price) }}</span
+                >{{ currency_info.symbol if currency_info else '£' }}{{
+                "%.2f"|format(hotel.off_season_price) }}</span
               >
               per night<br />
               <small class="text-muted"
@@ -36,6 +65,12 @@ endblock %} {% block body %}
               >
             </div>
           </div>
+          {% if currency and currency != 'GBP' %}
+          <small class="text-muted mt-2 d-block">
+            <i class="bi bi-info-circle"></i> Prices converted from GBP to {{
+            currency }} at current exchange rate
+          </small>
+          {% endif %}
         </div>
       </div>
 
@@ -277,5 +312,13 @@ endblock %} {% block body %}
         }</option>`;
       }
     });
+
+  // Currency selector function
+  function changeCurrency() {
+    const currency = document.getElementById('currencySelector').value;
+    const url = new URL(window.location);
+    url.searchParams.set('currency', currency);
+    window.location.href = url.toString();
+  }
 </script>
 {% endblock %}

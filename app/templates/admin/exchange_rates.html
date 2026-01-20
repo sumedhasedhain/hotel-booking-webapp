@@ -1,0 +1,183 @@
+{% extends "admin/base_admin.html" %} {% block title %}Manage Exchange Rates -
+Admin{% endblock %} {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2><i class="bi bi-graph-up-arrow"></i> Exchange Rate Management</h2>
+  <button
+    class="btn btn-primary"
+    data-bs-toggle="modal"
+    data-bs-target="#updateRateModal"
+  >
+    <i class="bi bi-plus-circle"></i> Update Rate
+  </button>
+</div>
+
+<div class="alert alert-info">
+  <i class="bi bi-info-circle"></i> <strong>Note:</strong> All exchange rates
+  are relative to GBP (British Pound). When updating rates, ensure they are
+  accurate for proper price conversions.
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>From Currency</th>
+            <th>To Currency</th>
+            <th>Exchange Rate</th>
+            <th>Effective From</th>
+            <th>Updated By</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rate in rates %}
+          <tr>
+            <td><strong>{{ rate.from_currency }}</strong></td>
+            <td><strong>{{ rate.to_currency }}</strong></td>
+            <td>
+              <span class="badge bg-primary"
+                >{{ "%.4f"|format(rate.rate) }}</span
+              >
+            </td>
+            <td>
+              {{ rate.effective_from.strftime('%d %b %Y %H:%M') if
+              rate.effective_from else 'N/A' }}
+            </td>
+            <td>
+              {{ rate.created_by_name if rate.created_by_name else 'System' }}
+            </td>
+            <td>
+              <button
+                class="btn btn-sm btn-outline-primary"
+                onclick="editRate('{{ rate.from_currency }}', '{{ rate.to_currency }}', {{ rate.rate }})"
+                data-bs-toggle="modal"
+                data-bs-target="#updateRateModal"
+              >
+                <i class="bi bi-pencil"></i> Edit
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Update Exchange Rate Modal -->
+<div class="modal fade" id="updateRateModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="rateModalLabel">Update Exchange Rate</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <form action="{{ url_for('admin_update_exchange_rate') }}" method="POST">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="from_currency" class="form-label">From Currency</label>
+            <select
+              class="form-select"
+              id="from_currency"
+              name="from_currency"
+              required
+            >
+              <option value="">Select currency...</option>
+              {% for currency in currencies %}
+              <option value="{{ currency.currency_code }}">
+                {{ currency.currency_code }} - {{ currency.currency_name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="to_currency" class="form-label">To Currency</label>
+            <select
+              class="form-select"
+              id="to_currency"
+              name="to_currency"
+              required
+            >
+              <option value="">Select currency...</option>
+              {% for currency in currencies %}
+              <option value="{{ currency.currency_code }}">
+                {{ currency.currency_code }} - {{ currency.currency_name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="rate" class="form-label">Exchange Rate</label>
+            <input
+              type="number"
+              class="form-control"
+              id="rate"
+              name="rate"
+              step="0.0001"
+              min="0.0001"
+              required
+            />
+            <small class="text-muted">
+              Example: If 1 GBP = 1.27 USD, enter 1.2700
+            </small>
+          </div>
+          <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>Important:</strong>
+            This will affect all future bookings. Existing bookings will retain
+            their original exchange rates.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary">Update Rate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function editRate(fromCurr, toCurr, rate) {
+    document.getElementById("from_currency").value = fromCurr;
+    document.getElementById("to_currency").value = toCurr;
+    document.getElementById("rate").value = rate;
+
+    // Make selects readonly when editing
+    document.getElementById("from_currency").disabled = false;
+    document.getElementById("to_currency").disabled = false;
+  }
+
+  // Reset modal when closed
+  document
+    .getElementById("updateRateModal")
+    .addEventListener("hidden.bs.modal", function () {
+      document.getElementById("from_currency").value = "";
+      document.getElementById("to_currency").value = "";
+      document.getElementById("rate").value = "";
+      document.getElementById("from_currency").disabled = false;
+      document.getElementById("to_currency").disabled = false;
+    });
+
+  // Calculate reverse rate helper
+  document.getElementById("rate").addEventListener("input", function () {
+    const rate = parseFloat(this.value);
+    if (rate > 0) {
+      const reverseRate = (1 / rate).toFixed(4);
+      console.log("Reverse rate would be:", reverseRate);
+    }
+  });
+</script>
+{% endblock %}

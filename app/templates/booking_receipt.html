@@ -93,10 +93,36 @@ booking.booking_reference }}{% endblock %} {% block body %}
               <td><strong>Total Amount:</strong></td>
               <td class="text-end">
                 <strong class="h4"
-                  >£{{ "%.2f"|format(booking.total_price) }}</strong
+                  >{{ booking.currency_symbol if booking.currency_symbol else
+                  '£' }}{{ "%.2f"|format(booking.total_price) }} {% if
+                  booking.currency_code and booking.currency_code != 'GBP'
+                  %}<small class="text-muted"
+                    >({{ booking.currency_code }})</small
+                  >{% endif %}</strong
                 >
               </td>
             </tr>
+            {% if booking.currency_code and booking.currency_code != 'GBP' %}
+            <tr>
+              <td>
+                <small class="text-muted">Amount in GBP (base rate):</small>
+              </td>
+              <td class="text-end">
+                <small class="text-muted"
+                  >£{{ "%.2f"|format(booking.total_price_gbp) }}</small
+                >
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2">
+                <small class="text-muted"
+                  ><i class="bi bi-info-circle"></i> Exchange Rate: 1 GBP = {{
+                  "%.4f"|format(booking.exchange_rate) }} {{
+                  booking.currency_code }}</small
+                >
+              </td>
+            </tr>
+            {% endif %}
           </table>
 
           <div class="alert alert-info">

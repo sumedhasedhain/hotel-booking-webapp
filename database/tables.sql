@@ -40,10 +40,14 @@ CREATE TABLE bookings (
   check_out_date date NOT NULL,
   number_of_nights int NOT NULL,
   total_price decimal(10,2) NOT NULL,
+  currency_code VARCHAR(3) DEFAULT 'GBP',
+  exchange_rate DECIMAL(10,4) DEFAULT 1.0000,
+  total_price_gbp DECIMAL(10,2) NOT NULL,
   booking_status varchar(20) DEFAULT 'confirmed',
   booking_date timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  FOREIGN KEY (hotel_id) REFERENCES hotels(id) ON DELETE CASCADE
+  FOREIGN KEY (hotel_id) REFERENCES hotels(id) ON DELETE CASCADE,
+  FOREIGN KEY (currency_code) REFERENCES currencies(currency_code) ON DELETE SET NULL
 );
 
 CREATE TABLE room_types (
@@ -61,6 +65,28 @@ CREATE TABLE booking_rooms (
   room_price decimal(10,2) NOT NULL,
   FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
   FOREIGN KEY (room_type_id) REFERENCES room_types(id)
+);
+
+CREATE TABLE currencies (
+  currency_code VARCHAR(3) PRIMARY KEY,
+  currency_name VARCHAR(50) NOT NULL,
+  symbol VARCHAR(5) NOT NULL,
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE exchange_rates (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  from_currency VARCHAR(3) NOT NULL,
+  to_currency VARCHAR(3) NOT NULL,
+  rate DECIMAL(10,4) NOT NULL,
+  effective_from DATETIME NOT NULL,
+  created_by INT,
+  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (from_currency) REFERENCES currencies(currency_code) ON DELETE CASCADE,
+  FOREIGN KEY (to_currency) REFERENCES currencies(currency_code) ON DELETE CASCADE,
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+  UNIQUE KEY unique_currency_pair (from_currency, to_currency)
 );
 
 
@@ -87,3 +113,20 @@ INSERT INTO room_types (type_name, max_guests, price_multiplier, description) VA
 ('Standard', 1, 1.00, 'Standard room'),
 ('Double', 2, 1.20, 'Double room (20% extra)'),
 ('Family', 4, 1.50, 'Family room (50% extra)');
+
+-- Insert default currencies
+INSERT INTO currencies (currency_code, currency_name, symbol, is_active) VALUES
+('GBP', 'British Pound', '£', TRUE),
+('USD', 'US Dollar', '$', TRUE),
+('EUR', 'Euro', '€', TRUE),
+('NPR', 'Nepali Rupee', 'Npr', TRUE);
+
+-- Insert default exchange rates (GBP as base)
+INSERT INTO exchange_rates (from_currency, to_currency, rate, effective_from) VALUES
+('GBP', 'GBP', 1.0000, NOW()),
+('GBP', 'USD', 1.2700, NOW()),
+('GBP', 'EUR', 1.1650, NOW()),
+('GBP', 'NPR', 170.5000, NOW()),
+('USD', 'GBP', 0.7874, NOW()),
+('EUR', 'GBP', 0.8584, NOW()),
+('NPR', 'GBP', 0.0059, NOW());

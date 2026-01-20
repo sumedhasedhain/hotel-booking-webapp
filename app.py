@@ -13,7 +13,7 @@ app.secret_key = 'secret123'
 db_config = {
     'host': 'localhost',
     'user': 'root',
-    'password': 'sedhainsumedha',  
+    'password': '',  
     'database': 'british_db',
     'port': 3306  
 }
@@ -282,6 +282,10 @@ def privacy_policy():
 # Hotels listing with search filters
 @app.route('/hotels')
 def hotels():
+    # Get or set currency in session
+    currency = request.args.get('currency', session.get('currency', 'GBP'))
+    session['currency'] = currency
+    
     db = get_db_connection()
     if db:
         cursor = db.cursor(dictionary=True)
@@ -302,8 +306,22 @@ def hotels():
         cursor.execute(query, params)
         hotels_list = cursor.fetchall()
         
+        # Convert prices if not GBP
+        if currency != 'GBP':
+            for hotel in hotels_list:
+                hotel['peak_season_price'] = convert_price(hotel['peak_season_price'], 'GBP', currency)
+                hotel['off_season_price'] = convert_price(hotel['off_season_price'], 'GBP', currency)
+        
         cursor.execute("SELECT DISTINCT city FROM hotels ORDER BY city")
         cities = [row['city'] for row in cursor.fetchall()]
+        
+        # Get all active currencies
+        cursor.execute("SELECT * FROM currencies WHERE is_active = TRUE ORDER BY currency_code")
+        currencies = cursor.fetchall()
+        
+        # Get currency info
+        cursor.execute("SELECT * FROM currencies WHERE currency_code = %s", (currency,))
+        currency_info = cursor.fetchone()
         
         cursor.close()
         db.close()
@@ -311,6 +329,9 @@ def hotels():
         return render_template("hotels.html", 
                              hotels=hotels_list, 
                              cities=cities,
+                             currencies=currencies,
+                             currency=currency,
+                             currency_info=currency_info,
                              search_params={
                                  'city': city,
                                  'check_in': check_in,
@@ -318,11 +339,15 @@ def hotels():
                                  'room_type': room_type,
                                  'guests': guests
                              })
-    return render_template("hotels.html", hotels=[], cities=[])
+    return render_template("hotels.html", hotels=[], cities=[], currencies=[], currency=currency)
 
 # Hotel details page
 @app.route('/hotel/<int:hotel_id>')
 def hotel_details(hotel_id):
+    # Get currency from query params or session
+    currency = request.args.get('currency', session.get('currency', 'GBP'))
+    session['currency'] = currency
+    
     db = get_db_connection()
     if db:
         cursor = db.cursor(dictionary=True)
@@ -336,8 +361,21 @@ def hotel_details(hotel_id):
             flash('Hotel not found!', 'error')
             return redirect(url_for('hotels'))
         
+        # Convert prices if not GBP
+        if currency != 'GBP':
+            hotel['peak_season_price'] = convert_price(hotel['peak_season_price'], 'GBP', currency)
+            hotel['off_season_price'] = convert_price(hotel['off_season_price'], 'GBP', currency)
+        
         cursor.execute("SELECT * FROM room_types")
         room_types = cursor.fetchall()
+        
+        # Get all active currencies
+        cursor.execute("SELECT * FROM currencies WHERE is_active = TRUE ORDER BY currency_code")
+        currencies = cursor.fetchall()
+        
+        # Get currency info
+        cursor.execute("SELECT * FROM currencies WHERE currency_code = %s", (currency,))
+        currency_info = cursor.fetchone()
         
         cursor.close()
         db.close()
@@ -348,6 +386,7 @@ def hotel_details(hotel_id):
         min_checkout_date = (today + timedelta(days=2)).isoformat()
         
         return render_template("hotel_details.html", hotel=hotel, room_types=room_types, 
+                             currencies=currencies, currency=currency, currency_info=currency_info,
                              min_date=min_date, max_date=max_date, min_checkout_date=min_checkout_date)
     
     flash('Database connection failed!', 'error')
@@ -372,6 +411,57 @@ def calculate_advance_discount(check_in_date):
 
 def generate_booking_reference():
     return 'WH' + ''.join(random.choices(string.ascii_uppercase + string.digits, k=8))
+
+def get_exchange_rate(from_currency='GBP', to_currency='GBP'):
+    """Get exchange rate from database"""
+    if from_currency == to_currency:
+        return 1.0
+    
+    db = get_db_connection()
+    if db:
+        cursor = db.cursor(dictionary=True)
+        cursor.execute("""
+            SELECT rate FROM exchange_rates 
+            WHERE from_currency = %s AND to_currency = %s
+            ORDER BY effective_from DESC LIMIT 1
+        """, (from_currency, to_currency))
+        result = cursor.fetchone()
+        cursor.close()
+        db.close()
+        
+        if result:
+            return float(result['rate'])
+    return 1.0
+
+def convert_price(price, from_currency='GBP', to_currency='GBP'):
+    """Convert price from one currency to another"""
+    if from_currency == to_currency:
+        return float(price) if price else 0.0
+    
+    rate = get_exchange_rate(from_currency, to_currency)
+    return round(float(price) * rate, 2)
+
+# Get active currencies
+@app.route('/api/currencies')
+def get_currencies():
+    db = get_db_connection()
+    if db:
+        cursor = db.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM currencies WHERE is_active = TRUE ORDER BY currency_code")
+        currencies = cursor.fetchall()
+        cursor.close()
+        db.close()
+        return jsonify(currencies)
+    return jsonify([])
+
+# Get exchange rate for conversion
+@app.route('/api/exchange-rate')
+def get_exchange_rate_api():
+    from_curr = request.args.get('from', 'GBP')
+    to_curr = request.args.get('to', 'GBP')
+    rate = get_exchange_rate(from_curr, to_curr)
+    return jsonify({'from': from_curr, 'to': to_curr, 'rate': rate})
+
 
 # Create hotel booking
 @app.route('/book/<int:hotel_id>', methods=['GET', 'POST'])
@@ -449,15 +539,21 @@ def book_hotel(hotel_id):
                 total_room_price = (room_price_per_night * number_of_nights) + extra_guest_charge
                 discount_percent = calculate_advance_discount(check_in)
                 discount_amount = total_room_price * (discount_percent / 100)
-                final_price = total_room_price - discount_amount
+                final_price_gbp = total_room_price - discount_amount
+                
+                # Get user's selected currency and convert
+                currency = session.get('currency', 'GBP')
+                exchange_rate = get_exchange_rate('GBP', currency)
+                final_price = convert_price(final_price_gbp, 'GBP', currency)
+                
                 booking_reference = generate_booking_reference()
                 cursor.execute("""
                     INSERT INTO bookings 
                     (booking_reference, user_id, hotel_id, check_in_date, check_out_date, 
-                     number_of_nights, total_price, booking_status)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, 'confirmed')
+                     number_of_nights, total_price, currency_code, exchange_rate, total_price_gbp, booking_status)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'confirmed')
                 """, (booking_reference, session['id'], hotel_id, check_in, check_out,
-                       number_of_nights, final_price))
+                       number_of_nights, final_price, currency, exchange_rate, final_price_gbp))
                 
                 booking_id = cursor.lastrowid
                 cursor.execute("""
@@ -495,10 +591,11 @@ def booking_receipt(booking_id):
         
         cursor.execute("""
             SELECT b.*, h.name as hotel_name, h.city, h.region,
-                   u.username, u.email
+                   u.username, u.email, c.symbol as currency_symbol, c.currency_name
             FROM bookings b
             JOIN hotels h ON b.hotel_id = h.id
             JOIN users u ON b.user_id = u.id
+            LEFT JOIN currencies c ON b.currency_code = c.currency_code
             WHERE b.id = %s AND b.user_id = %s
         """, (booking_id, session['id']))
         
@@ -819,6 +916,117 @@ def admin_delete_user(id):
         db.close()
         flash('User deleted successfully', 'success')
     return redirect(url_for('admin_users'))
+
+# Admin currencies management
+@app.route('/admin/currencies')
+@admin_required
+def admin_currencies():
+    db = get_db_connection()
+    if db:
+        cursor = db.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM currencies ORDER BY currency_code")
+        currencies = cursor.fetchall()
+        cursor.close()
+        db.close()
+        return render_template('admin/currencies.html', currencies=currencies, active_page='currencies')
+    return "Database error"
+
+# Admin exchange rates management
+@app.route('/admin/exchange-rates')
+@admin_required
+def admin_exchange_rates():
+    db = get_db_connection()
+    if db:
+        cursor = db.cursor(dictionary=True)
+        cursor.execute("""
+            SELECT er.*, u.username as created_by_name
+            FROM exchange_rates er
+            LEFT JOIN users u ON er.created_by = u.id
+            ORDER BY er.from_currency, er.to_currency
+        """)
+        rates = cursor.fetchall()
+        
+        cursor.execute("SELECT currency_code, symbol FROM currencies WHERE is_active = TRUE ORDER BY currency_code")
+        currencies = cursor.fetchall()
+        
+        cursor.close()
+        db.close()
+        return render_template('admin/exchange_rates.html', rates=rates, currencies=currencies, active_page='currencies')
+    return "Database error"
+
+# Admin add/update currency
+@app.route('/admin/currencies/save', methods=['POST'])
+@admin_required
+def admin_save_currency():
+    currency_code = request.form['currency_code'].upper()
+    currency_name = request.form['currency_name']
+    symbol = request.form['symbol']
+    is_active = request.form.get('is_active') == 'on'
+    
+    db = get_db_connection()
+    if db:
+        cursor = db.cursor()
+        cursor.execute("SELECT * FROM currencies WHERE currency_code = %s", (currency_code,))
+        existing = cursor.fetchone()
+        
+        if existing:
+            cursor.execute("""
+                UPDATE currencies 
+                SET currency_name = %s, symbol = %s, is_active = %s
+                WHERE currency_code = %s
+            """, (currency_name, symbol, is_active, currency_code))
+            flash('Currency updated successfully', 'success')
+        else:
+            cursor.execute("""
+                INSERT INTO currencies (currency_code, currency_name, symbol, is_active)
+                VALUES (%s, %s, %s, %s)
+            """, (currency_code, currency_name, symbol, is_active))
+            flash('Currency added successfully', 'success')
+        
+        db.commit()
+        cursor.close()
+        db.close()
+    
+    return redirect(url_for('admin_currencies'))
+
+# Admin update exchange rate
+@app.route('/admin/exchange-rates/update', methods=['POST'])
+@admin_required
+def admin_update_exchange_rate():
+    from_currency = request.form['from_currency']
+    to_currency = request.form['to_currency']
+    rate = request.form['rate']
+    
+    db = get_db_connection()
+    if db:
+        cursor = db.cursor()
+        
+        # Check if rate exists
+        cursor.execute("""
+            SELECT id FROM exchange_rates 
+            WHERE from_currency = %s AND to_currency = %s
+        """, (from_currency, to_currency))
+        existing = cursor.fetchone()
+        
+        if existing:
+            cursor.execute("""
+                UPDATE exchange_rates 
+                SET rate = %s, effective_from = NOW(), created_by = %s
+                WHERE from_currency = %s AND to_currency = %s
+            """, (rate, session['id'], from_currency, to_currency))
+            flash('Exchange rate updated successfully', 'success')
+        else:
+            cursor.execute("""
+                INSERT INTO exchange_rates (from_currency, to_currency, rate, effective_from, created_by)
+                VALUES (%s, %s, %s, NOW(), %s)
+            """, (from_currency, to_currency, rate, session['id']))
+            flash('Exchange rate added successfully', 'success')
+        
+        db.commit()
+        cursor.close()
+        db.close()
+    
+    return redirect(url_for('admin_exchange_rates'))
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5001)
