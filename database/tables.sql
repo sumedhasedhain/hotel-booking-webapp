@@ -16,6 +16,7 @@ CREATE TABLE users (
   password varchar(255) NOT NULL,
   email varchar(100) NOT NULL UNIQUE,
   role varchar(10) DEFAULT 'user',
+  is_active BOOLEAN DEFAULT FALSE,
   created_at timestamp NULL DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -1,5 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
+from flask_mail import Mail, Message
+from itsdangerous import URLSafeTimedSerializer
 import mysql.connector
 from datetime import datetime, timedelta
 import random
@@ -10,10 +12,24 @@ app = Flask(__name__, template_folder='app/templates', static_folder='static', s
 
 app.secret_key = 'secret123'
 
+# Base URL for activation links
+BASE_URL = 'http://127.0.0.1:5001' 
+
+# Flask-Mail configuration
+app.config['MAIL_SERVER'] = 'smtp.gmail.com'
+app.config['MAIL_PORT'] = 587
+app.config['MAIL_USE_TLS'] = True
+app.config['MAIL_USERNAME'] = 'sedhainsumedha@gmail.com'
+app.config['MAIL_PASSWORD'] = 'pyjnpocoofzdcqui'
+app.config['MAIL_DEFAULT_SENDER'] = 'sedhainsumedha@gmail.com'
+
+mail = Mail(app)
+serializer = URLSafeTimedSerializer(app.secret_key)
+
 db_config = {
     'host': 'localhost',
     'user': 'root',
-    'password': 'sedhainsumedha',  
+    'password': '',  
     'database': 'british_db',
     'port': 3306  
 }
@@ -42,6 +58,80 @@ def admin_required(f):
             return redirect(url_for('login'))
         return f(*args, **kwargs)
     return decorated_function
+
+def send_activation_email(email, username):
+    """Send activation email to new user"""
+    try:
+        # Generate activation token
+        token = serializer.dumps(email, salt='email-confirm')
+        activation_link = f"{BASE_URL}/activate/{token}"
+        
+        # Create email message
+        msg = Message('Activate Your World Hotels Account',
+                      sender=app.config['MAIL_USERNAME'],
+                      recipients=[email])
+        
+        msg.html = f"""
+        <html>
+          <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+              <h2 style="color: #2c5f7c;">Welcome to World Hotels, {username}!</h2>
+              <p>Click the link below to activate your account:</p>
+              <p style="word-break: break-all; color: #2c5f7c;">{activation_link}</p>
+              <p style="color: #999; font-size: 12px; margin-top: 30px;">
+                If you didn't create this account, please ignore this email.
+              </p>
+          </body>
+        </html>
+        """
+        
+        # Send email
+        mail.send(msg)
+        return True
+    except Exception as e:
+        print(f"Error sending email: {e}")
+        return False
+
+def send_booking_confirmation_email(booking_details):
+    """Send booking confirmation email to user"""
+    try:
+        email = booking_details['email']
+        username = booking_details['username']
+        
+        msg = Message('Booking Confirmation - World Hotels',
+                      sender=app.config['MAIL_USERNAME'],
+                      recipients=[email])
+        
+        msg.html = f"""
+        <html>
+          <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+              <h2 style="color: #2c5f7c;">Booking Confirmation</h2>
+              <p>Dear {username},</p>
+              <p>Your booking has been confirmed successfully!</p>
+              
+                <h3 style="color: #2c5f7c; margin-top: 0;">Booking Details</h3>
+                <p><strong>Booking Reference:</strong> {booking_details['booking_reference']}</p>
+                <p><strong>Hotel:</strong> {booking_details['hotel_name']}</p>
+                <p><strong>Location:</strong> {booking_details['city']}, {booking_details['region']}</p>
+                <p><strong>Room Type:</strong> {booking_details['room_type']}</p>
+                <p><strong>Check-in:</strong> {booking_details['check_in']}</p>
+                <p><strong>Check-out:</strong> {booking_details['check_out']}</p>
+                <p><strong>Number of Nights:</strong> {booking_details['number_of_nights']}</p>
+                <p><strong>Total Price:</strong> {booking_details['currency_symbol']}{booking_details['total_price']:.2f} {booking_details['currency_code']}</p>
+            
+                <p>Thank you for choosing World Hotels. We look forward to hosting you!</p>
+              
+            <p style="color: #999; font-size: 12px; margin-top: 30px;">
+            If you have any questions about your booking, please contact us.
+            </p>
+          </body>
+        </html>
+        """
+        
+        mail.send(msg)
+        return True
+    except Exception as e:
+        print(f"Error sending booking confirmation email: {e}")
+        return False
 
 # Homepage with featured hotels
 @app.route('/')
@@ -81,6 +171,13 @@ def login():
             user = cursor.fetchone()
             
             if user and check_password_hash(user['password'], password):
+                # Check if account is activated (admin accounts bypass this)
+                if not user.get('is_active', False) and user['role'] != 'admin':
+                    msg = 'Please activate your account first. Check your email for the activation link.'
+                    cursor.close()
+                    db.close()
+                    return render_template("login.html", msg=msg)
+                
                 session['loggedin'] = True
                 session['id'] = user['id']
                 session['username'] = user['username']
@@ -126,11 +223,16 @@ def register():
                 hashed_password = generate_password_hash(password, method='pbkdf2:sha256')
                 
                 cursor.execute(
-                    "INSERT INTO users (username, password, email) VALUES (%s, %s, %s)",
+                    "INSERT INTO users (username, password, email, is_active) VALUES (%s, %s, %s, FALSE)",
                     (username, hashed_password, email)
                 )
                 db.commit()
-                msg = 'Registration successful! You can now login.'
+                
+                # Send activation email
+                if send_activation_email(email, username):
+                    msg = 'Registration successful! Please check your email to activate your account.'
+                else:
+                    msg = 'Registration successful, but failed to send activation email. Please contact support.'
             
             cursor.close()
             db.close()
@@ -138,6 +240,48 @@ def register():
             msg = 'Database connection failed!'
     
     return render_template("register.html", msg=msg)
+
+# Account activation route
+@app.route('/activate/<token>')
+def activate_account(token):
+    try:
+        # Validate token (expires after 1 hour)
+        email = serializer.loads(token, salt='email-confirm', max_age=3600)
+        
+        db = get_db_connection()
+        if db:
+            cursor = db.cursor(dictionary=True)
+            
+            # Find user with this email
+            cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
+            user = cursor.fetchone()
+            
+            if user:
+                if user['is_active']:
+                    flash('Your account is already activated. Please login.', 'info')
+                else:
+                    # Activate the account
+                    cursor.execute(
+                        "UPDATE users SET is_active = TRUE WHERE id = %s",
+                        (user['id'],)
+                    )
+                    db.commit()
+                    flash('Account activated successfully! You can now login.', 'success')
+                
+                cursor.close()
+                db.close()
+                return redirect(url_for('login'))
+            else:
+                cursor.close()
+                db.close()
+                flash('User not found!', 'error')
+                return redirect(url_for('register'))
+        else:
+            flash('Database connection failed!', 'error')
+            return redirect(url_for('register'))
+    except Exception as e:
+        flash('Activation link is invalid or has expired!', 'error')
+        return redirect(url_for('register'))
 
 # User dashboard with bookings
 @app.route('/dashboard')
@@ -470,6 +614,19 @@ def book_hotel(hotel_id):
         flash('Please login to make a booking!', 'error')
         return redirect(url_for('login'))
     
+    # Check if user account is activated
+    db = get_db_connection()
+    if db:
+        cursor = db.cursor(dictionary=True)
+        cursor.execute("SELECT is_active, role FROM users WHERE id = %s", (session['id'],))
+        user = cursor.fetchone()
+        cursor.close()
+        db.close()
+        
+        if user and not user.get('is_active', False) and user.get('role') != 'admin':
+            flash('Please activate your account first to make bookings. Check your email for the activation link.', 'error')
+            return redirect(url_for('dashboard'))
+    
     if request.method == 'POST':
         try:
             check_in = datetime.strptime(request.form['check_in'], '%Y-%m-%d').date()
@@ -563,8 +720,44 @@ def book_hotel(hotel_id):
                 """, (booking_id, room_type_id, room_price_per_night))
                 
                 db.commit()
+                
+                # Fetch booking details for email
+                cursor.execute("""
+                    SELECT b.*, h.name as hotel_name, h.city, h.region,
+                           u.username, u.email, c.symbol as currency_symbol, c.currency_name,
+                           rt.type_name as room_type
+                    FROM bookings b
+                    JOIN hotels h ON b.hotel_id = h.id
+                    JOIN users u ON b.user_id = u.id
+                    LEFT JOIN currencies c ON b.currency_code = c.currency_code
+                    JOIN booking_rooms br ON br.booking_id = b.id
+                    JOIN room_types rt ON br.room_type_id = rt.id
+                    WHERE b.id = %s
+                """, (booking_id,))
+                
+                booking_info = cursor.fetchone()
+                
                 cursor.close()
                 db.close()
+                
+                # Send booking confirmation email
+                if booking_info:
+                    email_data = {
+                        'email': booking_info['email'],
+                        'username': booking_info['username'],
+                        'booking_reference': booking_info['booking_reference'],
+                        'hotel_name': booking_info['hotel_name'],
+                        'city': booking_info['city'],
+                        'region': booking_info['region'],
+                        'room_type': booking_info['room_type'],
+                        'check_in': booking_info['check_in_date'].strftime('%B %d, %Y'),
+                        'check_out': booking_info['check_out_date'].strftime('%B %d, %Y'),
+                        'number_of_nights': booking_info['number_of_nights'],
+                        'total_price': booking_info['total_price'],
+                        'currency_code': booking_info['currency_code'],
+                        'currency_symbol': booking_info['currency_symbol'] or ''
+                    }
+                    send_booking_confirmation_email(email_data)
                 
                 flash('Booking created successfully!', 'success')
                 return redirect(url_for('booking_receipt', booking_id=booking_id))
