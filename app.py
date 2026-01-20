@@ -34,10 +34,10 @@ mail = Mail(app)
 serializer = URLSafeTimedSerializer(app.secret_key)
 
 db_config = {
-    'host': 'localhost',
-    'user': 'root',
-    'password': 'sedhainsumedha',  
-    'database': 'british_db',
+    'host': '103.191.208.50',
+    'user': 'sacstrsx_24071223',
+    'password': 'e5ZY)A]4[Dq1!nQ6',  
+    'database': 'sacstrsx_24071223',
     'port': 3306  
 }
 
