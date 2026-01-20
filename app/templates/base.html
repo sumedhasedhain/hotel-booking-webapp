@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -59,6 +59,10 @@
                 </a>
               </li>
               {% endif %}
+              <div class="navbar-clock ms-3" style="background-color: white">
+                <i class="bi bi-clock"></i>
+                <span id="navbar-clock">--:--:--</span>
+              </div>
             </ul>
           </div>
         </div>
@@ -113,6 +117,54 @@
         </div>
       </div>
     </footer>
+
+    <style>
+      .navbar-clock {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        background: rgba(30, 58, 138, 0.08);
+        border-radius: 6px;
+        border: 1px solid rgba(30, 58, 138, 0.15);
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--royal-blue);
+      }
+
+      .navbar-clock i {
+        color: var(--gold);
+      }
+
+      @media (max-width: 991px) {
+        .navbar-clock {
+          margin-left: auto !important;
+          margin-right: 10px;
+        }
+      }
+    </style>
+
+    <script>
+      // Update navbar clock
+      function updateNavbarClock() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString("en-GB", {
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+
+        const clockElement = document.getElementById("navbar-clock");
+        if (clockElement) {
+          clockElement.textContent = timeString;
+        }
+      }
+
+      updateNavbarClock();
+      setInterval(updateNavbarClock, 1000);
+    </script>
 
     <script src="/js/bootstrap.bundle.min.js"></script>
     {% block scripts %} {% endblock %}
