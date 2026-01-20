@@ -13,7 +13,7 @@ app.secret_key = 'secret123'
 db_config = {
     'host': 'localhost',
     'user': 'root',
-    'password': '',  
+    'password': 'sedhainsumedha',  
     'database': 'british_db',
     'port': 3306  
 }

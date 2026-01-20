@@ -50,8 +50,10 @@ Admin{% endblock %} {% block content %}
             </td>
             <td>
               <button
-                class="btn btn-sm btn-outline-primary"
-                onclick="editRate('{{ rate.from_currency }}', '{{ rate.to_currency }}', {{ rate.rate }})"
+                class="btn btn-sm btn-outline-primary edit-rate-btn"
+                data-from-currency="{{ rate.from_currency }}"
+                data-to-currency="{{ rate.to_currency }}"
+                data-rate="{{ rate.rate }}"
                 data-bs-toggle="modal"
                 data-bs-target="#updateRateModal"
               >
@@ -150,6 +152,17 @@ Admin{% endblock %} {% block content %}
 </div>
 
 <script>
+  // Add event listeners to edit buttons
+  document.querySelectorAll('.edit-rate-btn').forEach(button => {
+    button.addEventListener('click', function() {
+      const fromCurr = this.dataset.fromCurrency;
+      const toCurr = this.dataset.toCurrency;
+      const rate = this.dataset.rate;
+      
+      editRate(fromCurr, toCurr, rate);
+    });
+  });
+
   function editRate(fromCurr, toCurr, rate) {
     document.getElementById("from_currency").value = fromCurr;
     document.getElementById("to_currency").value = toCurr;

@@ -1,7 +1,7 @@
 {% extends "base.html" %} {% block title %}{{ hotel.name }} - World Hotels{%
 endblock %} {% block body %}
-<div class="container mt-5">
-  <!-- Currency Selector -->
+<div class="container mt-5" id="hotelDetailsContainer" data-logged-in="{{ 'true' if session.loggedin else 'false' }}">
+  
   <div class="row mb-3">
     <div class="col-md-12">
       <div class="float-end">
@@ -277,41 +277,51 @@ endblock %} {% block body %}
 </div>
 
 <script>
-  // Check if user is logged in before showing booking modal
-  const isLoggedIn = {{ 'true' if session.loggedin else 'false' }};
+  // Wait for DOM to be fully loaded
+  document.addEventListener('DOMContentLoaded', function() {
+    // Check if user is logged in before showing booking modal
+    const container = document.getElementById('hotelDetailsContainer');
+    const loggedInAttr = container ? container.getAttribute('data-logged-in') : 'false';
+    const isLoggedIn = loggedInAttr === 'true';
+    
+    console.log('Container found:', container ? 'yes' : 'no');
+    console.log('Logged in attribute value:', loggedInAttr);
+    console.log('Is user logged in:', isLoggedIn);
 
-  document.querySelectorAll('.book-now-btn').forEach(button => {
-    button.addEventListener('click', function(event) {
-      if (!isLoggedIn) {
-        event.preventDefault();
-        event.stopPropagation();
-        alert('Please login to book');
-        window.location.href = "{{ url_for('login') }}";
-      }
+    document.querySelectorAll('.book-now-btn').forEach(button => {
+      button.addEventListener('click', function(event) {
+        console.log('Book now clicked, logged in:', isLoggedIn);
+        if (!isLoggedIn) {
+          event.preventDefault();
+          event.stopPropagation();
+          alert('Please login to book');
+          window.location.href = "{{ url_for('login') }}";
+        }
+      });
     });
+
+    // Populate modal with room type details
+    document
+      .getElementById("bookingModal")
+      .addEventListener("show.bs.modal", function (event) {
+        const button = event.relatedTarget;
+        const roomTypeId = button.getAttribute("data-room-type-id");
+        const roomTypeName = button.getAttribute("data-room-type-name");
+        const maxGuests = parseInt(button.getAttribute("data-max-guests"));
+
+        document.getElementById("roomTypeId").value = roomTypeId;
+        document.getElementById("roomTypeName").textContent = roomTypeName;
+
+        // Populate guest options
+        const guestSelect = document.getElementById("numGuests");
+        guestSelect.innerHTML = '<option value="">Select...</option>';
+        for (let i = 1; i <= maxGuests; i++) {
+          guestSelect.innerHTML += `<option value="${i}">${i} Guest${
+            i > 1 ? "s" : ""
+          }</option>`;
+        }
+      });
   });
-
-  // Populate modal with room type details
-  document
-    .getElementById("bookingModal")
-    .addEventListener("show.bs.modal", function (event) {
-      const button = event.relatedTarget;
-      const roomTypeId = button.getAttribute("data-room-type-id");
-      const roomTypeName = button.getAttribute("data-room-type-name");
-      const maxGuests = parseInt(button.getAttribute("data-max-guests"));
-
-      document.getElementById("roomTypeId").value = roomTypeId;
-      document.getElementById("roomTypeName").textContent = roomTypeName;
-
-      // Populate guest options
-      const guestSelect = document.getElementById("numGuests");
-      guestSelect.innerHTML = '<option value="">Select...</option>';
-      for (let i = 1; i <= maxGuests; i++) {
-        guestSelect.innerHTML += `<option value="${i}">${i} Guest${
-          i > 1 ? "s" : ""
-        }</option>`;
-      }
-    });
 
   // Currency selector function
   function changeCurrency() {

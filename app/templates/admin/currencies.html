@@ -44,8 +44,11 @@ Admin{% endblock %} {% block content %}
             </td>
             <td>
               <button
-                class="btn btn-sm btn-outline-primary"
-                onclick="editCurrency('{{ currency.currency_code }}', '{{ currency.currency_name }}', '{{ currency.symbol }}', {{ 'true' if currency.is_active else 'false' }})"
+                class="btn btn-sm btn-outline-primary edit-currency-btn"
+                data-currency-code="{{ currency.currency_code }}"
+                data-currency-name="{{ currency.currency_name }}"
+                data-currency-symbol="{{ currency.symbol }}"
+                data-currency-active="{{ 'true' if currency.is_active else 'false' }}"
                 data-bs-toggle="modal"
                 data-bs-target="#addCurrencyModal"
               >
@@ -136,6 +139,18 @@ Admin{% endblock %} {% block content %}
 </div>
 
 <script>
+  // Add event listeners to edit buttons
+  document.querySelectorAll('.edit-currency-btn').forEach(button => {
+    button.addEventListener('click', function() {
+      const code = this.dataset.currencyCode;
+      const name = this.dataset.currencyName;
+      const symbol = this.dataset.currencySymbol;
+      const isActive = this.dataset.currencyActive === 'true';
+      
+      editCurrency(code, name, symbol, isActive);
+    });
+  });
+
   function editCurrency(code, name, symbol, isActive) {
     document.getElementById("currencyModalLabel").textContent = "Edit Currency";
     document.getElementById("currency_code").value = code;
