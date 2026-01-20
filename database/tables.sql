@@ -32,6 +32,14 @@ CREATE TABLE hotels (
   created_at timestamp NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE currencies (
+  currency_code VARCHAR(3) PRIMARY KEY,
+  currency_name VARCHAR(50) NOT NULL,
+  symbol VARCHAR(5) NOT NULL,
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE bookings (
   id int NOT NULL AUTO_INCREMENT PRIMARY KEY,
   booking_reference varchar(20) NOT NULL UNIQUE,
@@ -66,14 +74,6 @@ CREATE TABLE booking_rooms (
   room_price decimal(10,2) NOT NULL,
   FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
   FOREIGN KEY (room_type_id) REFERENCES room_types(id)
-);
-
-CREATE TABLE currencies (
-  currency_code VARCHAR(3) PRIMARY KEY,
-  currency_name VARCHAR(50) NOT NULL,
-  symbol VARCHAR(5) NOT NULL,
-  is_active BOOLEAN DEFAULT TRUE,
-  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE exchange_rates (

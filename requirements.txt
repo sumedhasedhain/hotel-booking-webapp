@@ -3,3 +3,4 @@ mysql-connector-python==8.0.33
 Werkzeug==3.0.0
 Flask-Mail==0.9.1
 itsdangerous==2.1.2
+reportlab==4.0.7

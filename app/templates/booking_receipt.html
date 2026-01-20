@@ -140,9 +140,9 @@ booking.booking_reference }}{% endblock %} {% block body %}
           </div>
         </div>
         <div class="card-footer text-center">
-          <button onclick="window.print()" class="btn btn-primary">
-            <i class="bi bi-printer"></i> Print Receipt
-          </button>
+          <a href="{{ url_for('download_receipt', booking_id=booking.id) }}" class="btn btn-primary">
+            <i class="bi bi-download"></i> Download PDF
+          </a>
           <a
             href="{{ url_for('dashboard') }}#bookings"
             class="btn btn-secondary"

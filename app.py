@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, make_response
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_mail import Mail, Message
 from itsdangerous import URLSafeTimedSerializer
@@ -7,6 +7,13 @@ from datetime import datetime, timedelta
 import random
 import string
 from functools import wraps
+from reportlab.lib.pagesizes import letter, A4
+from reportlab.lib import colors
+from reportlab.lib.units import inch
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_RIGHT
+from io import BytesIO
 
 app = Flask(__name__, template_folder='app/templates', static_folder='static', static_url_path="/")
 
@@ -29,7 +36,7 @@ serializer = URLSafeTimedSerializer(app.secret_key)
 db_config = {
     'host': 'localhost',
     'user': 'root',
-    'password': '',  
+    'password': 'sedhainsumedha',  
     'database': 'british_db',
     'port': 3306  
 }
@@ -813,6 +820,115 @@ def booking_receipt(booking_id):
         db.close()
         
         return render_template('booking_receipt.html', booking=booking, rooms=rooms)
+    
+    flash('Database connection failed!', 'error')
+    return redirect(url_for('dashboard') + '#bookings')
+
+# Download booking receipt as PDF
+@app.route('/download-receipt/<int:booking_id>')
+def download_receipt(booking_id):
+    if 'loggedin' not in session:
+        flash('Please login to download receipt!', 'error')
+        return redirect(url_for('login'))
+    
+    db = get_db_connection()
+    if db:
+        cursor = db.cursor(dictionary=True)
+        
+        cursor.execute("""
+            SELECT b.*, h.name as hotel_name, h.city, h.region,
+                   u.username, u.email, c.symbol as currency_symbol, c.currency_name
+            FROM bookings b
+            JOIN hotels h ON b.hotel_id = h.id
+            JOIN users u ON b.user_id = u.id
+            LEFT JOIN currencies c ON b.currency_code = c.currency_code
+            WHERE b.id = %s AND b.user_id = %s
+        """, (booking_id, session['id']))
+        
+        booking = cursor.fetchone()
+        
+        if not booking:
+            flash('Booking not found!', 'error')
+            cursor.close()
+            db.close()
+            return redirect(url_for('dashboard') + '#bookings')
+        
+        cursor.execute("""
+            SELECT br.*, rt.type_name as room_type
+            FROM booking_rooms br
+            JOIN room_types rt ON br.room_type_id = rt.id
+            WHERE br.booking_id = %s
+        """, (booking_id,))
+        
+        rooms = cursor.fetchall()
+        
+        cursor.close()
+        db.close()
+        
+        # Generate PDF
+        buffer = BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=A4, rightMargin=50, leftMargin=50, topMargin=50, bottomMargin=30)
+        
+        # Container for the 'Flowable' objects
+        elements = []
+        
+        # Define styles
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle(
+            'CustomTitle',
+            parent=styles['Heading1'],
+            fontSize=18,
+            textColor=colors.HexColor('#2c5f7c'),
+            spaceAfter=5,
+            alignment=TA_CENTER
+        )
+        
+        # Title
+        elements.append(Paragraph("World Hotels - Booking Confirmation", title_style))
+        elements.append(Spacer(1, 8))
+        
+        # All booking details in one compact table
+        currency_symbol = booking['currency_symbol'] if booking['currency_symbol'] else '£'
+        room_type = rooms[0]['room_type'] if rooms else 'N/A'
+        
+        booking_data = [
+            ['Booking Reference:', booking['booking_reference']],
+            ['Guest Name:', booking['username']],
+            ['Hotel:', booking['hotel_name']],
+            ['Location:', f"{booking['city']}, {booking['region']}"],
+            ['Room Type:', room_type + ' Room'],
+            ['Check-in:', booking['check_in_date'].strftime('%B %d, %Y')],
+            ['Check-out:', booking['check_out_date'].strftime('%B %d, %Y')],
+            ['Number of Nights:', str(booking['number_of_nights'])],
+            ['Total Price:', f"{currency_symbol}{booking['total_price']:.2f} {booking['currency_code'] or 'GBP'}"]
+        ]
+        
+        booking_table = Table(booking_data, colWidths=[2.2*inch, 4*inch])
+        booking_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f5f5f5')),
+            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+            ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
+            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('TOPPADDING', (0, 0), (-1, -1), 6),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+        ]))
+        elements.append(booking_table)
+        elements.append(Spacer(1, 12))
+        
+        # Footer
+        elements.append(Paragraph("Thank you for choosing World Hotels!", styles['Normal']))
+        
+        # Build PDF
+        doc.build(elements)
+        
+        # FileResponse
+        buffer.seek(0)
+        response = make_response(buffer.getvalue())
+        response.headers['Content-Type'] = 'application/pdf'
+        response.headers['Content-Disposition'] = f'attachment; filename=booking_{booking["booking_reference"]}.pdf'
+        
+        return response
     
     flash('Database connection failed!', 'error')
     return redirect(url_for('dashboard') + '#bookings')
