@@ -235,10 +235,9 @@
     >
       <div class="card hotel-card">
         <img
-          src="/images/homepage/{{ hotel.city|lower }}Hotel.jpg"
+          src="/images/homepage/{{ get_hotel_image(hotel.id, hotel.city) }}"
           class="img-fluid"
           alt="Hotel in {{ hotel.city }}"
-          onerror="this.src = '/images/homepage/slide1.jpg'"
         />
         <div class="card-body">
           <h5 class="card-title">{{ hotel.name }}</h5>

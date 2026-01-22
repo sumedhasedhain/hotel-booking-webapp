@@ -17,6 +17,7 @@ CREATE TABLE users (
   email varchar(100) NOT NULL UNIQUE,
   role varchar(10) DEFAULT 'user',
   is_active BOOLEAN DEFAULT FALSE,
+  profile_picture varchar(255) DEFAULT NULL,
   created_at timestamp NULL DEFAULT CURRENT_TIMESTAMP
 );
 

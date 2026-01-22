@@ -1,11 +1,13 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, make_response
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
 from flask_mail import Mail, Message
 from itsdangerous import URLSafeTimedSerializer
 import mysql.connector
 from datetime import datetime, timedelta
 import random
 import string
+import os
 from functools import wraps
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib import colors
@@ -18,6 +20,47 @@ from io import BytesIO
 app = Flask(__name__, template_folder='app/templates', static_folder='static', static_url_path="/")
 
 app.secret_key = 'secret123'
+
+# File upload configuration
+UPLOAD_FOLDER = 'static/users'
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
+MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
+
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['MAX_CONTENT_LENGTH'] = MAX_FILE_SIZE
+
+# Ensure upload folder exists
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+def allowed_file(filename):
+    """Check if file extension is allowed"""
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+# List of available hotel images
+HOTEL_IMAGES = [
+    'aberdeenHotel.jpg', 'belfastHotel.jpg', 'birminghamHotel.jpg', 
+    'bournemouthHotel.jpg', 'bristolHotel.jpg', 'cardiffHotel.jpg', 
+    'edinburghHotel.jpg', 'glasgowHotel.jpg', 'kentHotel.jpg', 
+    'londonHotel.jpg', 'manchesterHotel.jpg', 'new CastleHotel.jpg', 
+    'norwichHotel.jpg', 'nottinghamHotel.jpg', 'oxfordHotel.jpg', 
+    'plymouthHotel.jpg', 'swanseaHotel.jpg'
+]
+
+def get_hotel_image(hotel_id, city):
+    """Get hotel image filename, cycling through available images if city-specific image doesn't exist"""
+    # Try city-specific image first
+    city_image = f"{city.lower()}Hotel.jpg"
+    image_path = os.path.join('static/images/homepage', city_image)
+    
+    if os.path.exists(image_path):
+        return city_image
+    
+    # If city image doesn't exist, cycle through available images based on hotel ID
+    image_index = (hotel_id - 1) % len(HOTEL_IMAGES)
+    return HOTEL_IMAGES[image_index]
+
+# Make function available in templates
+app.jinja_env.globals.update(get_hotel_image=get_hotel_image)
 
 # Base URL for activation links
 BASE_URL = 'http://127.0.0.1:5001' 
@@ -40,6 +83,14 @@ db_config = {
     'database': 'sacstrsx_24071223',
     'port': 3306  
 }
+
+# db_config = {
+#     'host': 'localhost',
+#     'user': 'root',
+#     'password': 'sedhainSumedha',  
+#     'database': 'british_db',
+#     'port': 3306  
+# }
 
 def get_db_connection():
     """Create and return a database connection"""
@@ -300,7 +351,7 @@ def dashboard():
         db = get_db_connection()
         if db:
             cursor = db.cursor(dictionary=True)
-            cursor.execute("SELECT username, email, role, created_at FROM users WHERE id = %s", (session['id'],))
+            cursor.execute("SELECT username, email, role, created_at, profile_picture FROM users WHERE id = %s", (session['id'],))
             user = cursor.fetchone()
             
             cursor.execute("""
@@ -350,6 +401,35 @@ def edit_profile():
                 db.close()
                 return render_template('dashboard.html', msg=msg)
             
+            # Handle profile picture upload
+            profile_picture = user.get('profile_picture')  # Keep existing picture by default
+            if 'profile_picture' in request.files:
+                file = request.files['profile_picture']
+                if file and file.filename != '':
+                    if allowed_file(file.filename):
+                        # Delete old profile picture if it exists
+                        if user.get('profile_picture'):
+                            old_pic_path = os.path.join(app.config['UPLOAD_FOLDER'], user['profile_picture'])
+                            if os.path.exists(old_pic_path):
+                                try:
+                                    os.remove(old_pic_path)
+                                except Exception as e:
+                                    print(f"Error deleting old profile picture: {e}")
+                        
+                        # Save new profile picture with unique filename
+                        filename = secure_filename(file.filename)
+                        # Add timestamp to make filename unique
+                        name, ext = os.path.splitext(filename)
+                        unique_filename = f"{session['id']}_{datetime.now().strftime('%Y%m%d%H%M%S')}{ext}"
+                        file_path = os.path.join(app.config['UPLOAD_FOLDER'], unique_filename)
+                        file.save(file_path)
+                        profile_picture = unique_filename
+                    else:
+                        flash('Invalid file type. Only PNG, JPG, JPEG, and GIF are allowed.', 'danger')
+                        cursor.close()
+                        db.close()
+                        return redirect(url_for('dashboard'))
+            
             if username != user['username'] or email != user['email']:
                 cursor.execute(
                     "SELECT * FROM users WHERE (username = %s OR email = %s) AND id != %s",
@@ -377,13 +457,13 @@ def edit_profile():
                 
                 hashed_password = generate_password_hash(new_password, method='pbkdf2:sha256')
                 cursor.execute(
-                    "UPDATE users SET username = %s, email = %s, password = %s WHERE id = %s",
-                    (username, email, hashed_password, session['id'])
+                    "UPDATE users SET username = %s, email = %s, password = %s, profile_picture = %s WHERE id = %s",
+                    (username, email, hashed_password, profile_picture, session['id'])
                 )
             else:
                 cursor.execute(
-                    "UPDATE users SET username = %s, email = %s WHERE id = %s",
-                    (username, email, session['id'])
+                    "UPDATE users SET username = %s, email = %s, profile_picture = %s WHERE id = %s",
+                    (username, email, profile_picture, session['id'])
                 )
             
             db.commit()
@@ -1004,7 +1084,7 @@ def admin_dashboard():
         """)
         recent_bookings = cursor.fetchall()
         
-        cursor.execute("SELECT * FROM users WHERE id = %s", (session['id'],))
+        cursor.execute("SELECT username, email, role, created_at, profile_picture FROM users WHERE id = %s", (session['id'],))
         user = cursor.fetchone()
         
         cursor.close()
