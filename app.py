@@ -87,7 +87,7 @@ db_config = {
 # db_config = {
 #     'host': 'localhost',
 #     'user': 'root',
-#     'password': 'sedhainSumedha',  
+#     'password': 'sedhainsumedha',  
 #     'database': 'british_db',
 #     'port': 3306  
 # }
