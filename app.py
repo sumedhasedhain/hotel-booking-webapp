@@ -22,7 +22,8 @@ app = Flask(__name__, template_folder='app/templates', static_folder='static', s
 app.secret_key = 'secret123'
 
 # File upload configuration
-UPLOAD_FOLDER = 'static/users'
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'users')
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
 
@@ -63,7 +64,8 @@ def get_hotel_image(hotel_id, city):
 app.jinja_env.globals.update(get_hotel_image=get_hotel_image)
 
 # Base URL for activation links
-BASE_URL = 'http://127.0.0.1:5001' 
+# BASE_URL = 'http://127.0.0.1:5001' 
+BASE_URL = 'https://24071223.tbcstudentserver.com'
 
 # Flask-Mail configuration
 app.config['MAIL_SERVER'] = 'smtp.gmail.com'
@@ -1417,5 +1419,3 @@ def admin_update_exchange_rate():
     
     return redirect(url_for('admin_exchange_rates'))
 
-if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5001)
